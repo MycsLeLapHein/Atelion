@@ -1539,13 +1539,40 @@ function draw2D(ctx, W, H, ex) {
   }
   /* sélection : cotes + poignées */
   const sel = curItem();
-  if (sel && !ex && sel.visible !== false) { if (state.dims) drawDims(ctx, sel); drawHandles(ctx, sel); }
+  if (sel && !ex && sel.visible !== false) { if (state.dims) drawDims(ctx, sel); drawRoomDist(ctx, sel); drawHandles(ctx, sel); }
   ctx.restore();
 
   /* règles */
   drawRulers(ctx, W, H);
 }
 
+/* distances de l'objet aux 4 côtés de la pièce (gauche/droite/haut/bas), en direct */
+function itemBox(it) {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const w = toPlan(it, a * it.w / 2, b * it.d / 2); x0 = Math.min(x0, w.x); x1 = Math.max(x1, w.x); y0 = Math.min(y0, w.y); y1 = Math.max(y1, w.y); }
+  return { x0, x1, y0, y1 };
+}
+function roomDist(it) {
+  const b = itemBox(it), r = state.room, o = {};
+  if (isOpening(it)) { const hz = Math.abs(Math.sin(it.rot * RAD)) < 0.5; o.hz = hz; }
+  return { g: b.x0, d: r.w - b.x1, h: b.y0, b: r.d - b.y1, box: b, hz: o.hz };
+}
+function drawRoomDist(ctx, it) {
+  if (isWall(it) || it.visible === false) return;
+  const q = roomDist(it), b = q.box, r = state.room, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+  const segs = [[b.x0, cy, 0, cy, q.g], [b.x1, cy, r.w, cy, q.d], [cx, b.y0, cx, 0, q.h], [cx, b.y1, cx, r.d, q.b]];
+  ctx.save(); ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  segs.forEach(([x0, y0, x1, y1, v], i) => {
+    if (Math.abs(v) < 0.05 || (q.hz !== undefined && (i < 2) !== q.hz)) return;
+    const A = w2s(x0, y0), B = w2s(x1, y1);
+    ctx.strokeStyle = '#ff5ea8'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.setLineDash([]);
+    const tx = num(r1(v)), tw = ctx.measureText(tx).width + 8, mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    ctx.fillStyle = TH.tagBg; ctx.fillRect(mx - tw / 2, my - 8, tw, 16);
+    ctx.fillStyle = '#ff8cc4'; ctx.fillText(tx, mx, my);
+  });
+  ctx.restore();
+}
 function polyPath(ctx, pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); }
 function drawItem2D(ctx, it, ex) {
   const hex = colorOf(it), wallIt = isWall(it), parts = wallIt ? [] : getParts(it).slice().sort((p, q) => p.y1 - q.y1);
@@ -3166,7 +3193,7 @@ function renderSel() {
   }).join('');
   const cdField = (lab, k) => '<div class="fld"><span>' + lab + '</span><div class="uw"><input type="number" data-cd="' + k + '" step="0.1" min="2" value="' + numDot(it[k]) + '"><i>cm</i></div></div>';
   const zLab = opening ? 'Allège (bas)' : 'Élévation';
-  const posHtml = '<div class="g3" style="margin-top:6px">' + fieldHtml('Position X', 'x', it.x) + fieldHtml('Position Y', 'y', it.y) + fieldHtml(zLab, 'z', it.z || 0) + '</div><div class="g2" style="margin-top:6px">' + fieldHtml('Rotation', 'rot', it.rot, 1, '°') + '</div>';
+  const posHtml = '<div class="g3" style="margin-top:6px">' + fieldHtml('Position X', 'x', it.x) + fieldHtml('Position Y', 'y', it.y) + fieldHtml(zLab, 'z', it.z || 0) + '</div><div class="g2" style="margin-top:6px">' + fieldHtml('Rotation', 'rot', it.rot, 1, '°') + '</div>' + (isWall(it) ? '' : '<div id="distInfo" style="margin-top:8px;font-size:12px;color:var(--dim)">' + distHtml(it) + '</div>');
   const dims = custom
     ? '<div class="g3" style="margin-top:2px">' + cdField('Largeur', 'w') + cdField('Profondeur', 'd') + cdField('Hauteur', 'h') + '</div><div class="info">Tape une cote (Entrée) : ' + (ar ? 'le meuble entier s’adapte automatiquement.' : 'tous les panneaux s’adaptent et gardent leur épaisseur. Tu peux aussi étirer par les poignées du plan.') + '</div>' + posHtml
     : '<div class="g3">' + fieldHtml((def.labels && def.labels.w) || 'Largeur', 'w', it.w) + fieldHtml((def.labels && def.labels.d) || 'Profondeur', 'd', it.d) + fieldHtml((def.labels && def.labels.h) || 'Hauteur', 'h', it.h) + '</div>' + posHtml;
@@ -3223,9 +3250,14 @@ function syncSelFields() {
   $$('#selBody input[data-k]').forEach(inp => { if (document.activeElement !== inp) { const v = it[inp.dataset.k]; if (v != null) inp.value = numDot(v); } });
   if (isCustom(it)) { $$('#selBody input[data-cd]').forEach(inp => { if (document.activeElement !== inp) inp.value = numDot(it[inp.dataset.cd]); }); syncPanelFields(it); }
 }
+function distHtml(it) {
+  const d = roomDist(it);
+  return 'Distance aux murs (cm) :' + (d.hz === false ? '' : ' ← gauche <b>' + num(r1(d.g)) + '</b> · droite → <b>' + num(r1(d.d)) + '</b>') + (d.hz === true ? '' : ' · ↑ haut <b>' + num(r1(d.h)) + '</b> · bas ↓ <b>' + num(r1(d.b)) + '</b>');
+}
 function syncSelPos() {
   const it = curItem(); if (!it) return;
   $$('#selBody input[data-k="x"],#selBody input[data-k="y"]').forEach(inp => { inp.value = numDot(it[inp.dataset.k]); });
+  const di = $('#distInfo'); if (di && !isWall(it)) di.innerHTML = distHtml(it);
 }
 function syncPanelFields(it) {
   const pn = it.params.panels[state.panelSel]; if (!pn) return;
