@@ -90,4 +90,12 @@ Si vous activez le cloud, vos plans sont enregistrés dans **votre** projet Fire
 Interface refaite : plan 2D canvas, vue 3D WebGL (ombres, arêtes, sélection par rayon), bouton « Remplacer » pour changer la forme d'un meuble ou d'un panneau. Les projets `.json` existants restent compatibles ; Firebase (compte Google + Firestore) et l'installation en application (PWA) sont conservés.
 
 ## Version 3 — Mode Architecte
-Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche M) : pièce avec murs, portes, fenêtres, bibliothèque de meubles (salon, cuisine, chambre, bureau, salle de bain), dimensions et déplacement du meuble entier, import des meubles de menuiserie, placement automatique optimisé (touche A).
+Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa propre pièce, ses meubles et son thème de couleurs (bleu/cyan en Architecte).
+
+- **Pièce** : 4 murs extérieurs (suivent les dimensions de la pièce), portes, fenêtres et baies qui percent le mur et le suivent quand on le déplace. Outil **▭ Mur** (touche **W**) pour tracer des cloisons.
+- **Meubles** : bibliothèque salon, cuisine, chambre, bureau, salle de bain et déco. On déplace et on redimensionne le meuble entier (L/P/H), sans passer par les planches.
+- **Meubles de menuiserie** : « 🏠 Ajouter à la pièce » depuis l'atelier ; la copie se met à jour si l'original change, « 🪚 Ouvrir dans l'atelier » pour le modifier.
+- **Placement automatique** (bouton **✨ Placer auto**, touche **A**) : meubles contre les murs, coins, canapé face à la télé, chaises autour des tables, portes et passages dégagés ; 🔒 pour verrouiller un meuble ; annulable.
+- **Distances aux murs en direct** : en sélectionnant un objet, distances gauche / droite / haut / bas affichées sur le plan 2D, en flèches roses en 3D et dans le panneau, mises à jour pendant le déplacement.
+- **3D** : les murs gênants sont masqués ou coupés selon la caméra (bouton « Murs »).
+- Les projets `.json` existants restent compatibles (la partie Architecte est stockée à part).
