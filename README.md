@@ -88,3 +88,6 @@ Si vous activez le cloud, vos plans sont enregistrés dans **votre** projet Fire
 ## Version 2
 
 Interface refaite : plan 2D canvas, vue 3D WebGL (ombres, arêtes, sélection par rayon), bouton « Remplacer » pour changer la forme d'un meuble ou d'un panneau. Les projets `.json` existants restent compatibles ; Firebase (compte Google + Firestore) et l'installation en application (PWA) sont conservés.
+
+## Version 3 — Mode Architecte
+Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche M) : pièce avec murs, portes, fenêtres, bibliothèque de meubles (salon, cuisine, chambre, bureau, salle de bain), dimensions et déplacement du meuble entier, import des meubles de menuiserie, placement automatique optimisé (touche A).
