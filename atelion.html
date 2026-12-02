@@ -2245,10 +2245,31 @@ function bind3D() {
 
 /* ---------- cotes du panneau sélectionné (calque 3D) ---------- */
 const o3 = $('#o3');
+/* flèches de distance aux murs en 3D (au sol) */
+function drawRoomDist3(ctx, W, H, it) {
+  const q = roomDist(it), b = q.box, r = state.room, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, cb = camBasis();
+  const segs = [[b.x0, cy, 0, cy, q.g], [b.x1, cy, r.w, cy, q.d], [cx, b.y0, cx, 0, q.h], [cx, b.y1, cx, r.d, q.b]];
+  const col = '#ff5ea8';
+  segs.forEach(([x0, y0, x1, y1, v], i) => {
+    if (Math.abs(v) < 0.05 || (q.hz !== undefined && (i < 2) !== q.hz)) return;
+    const A = proj3(cb, W, H, [x0, 1, y0]), B = proj3(cb, W, H, [x1, 1, y1]); if (!A || !B) return;
+    const L = Math.hypot(B.x - A.x, B.y - A.y); if (L < 6) return;
+    const ux = (B.x - A.x) / L, uy = (B.y - A.y) / L, hs = Math.min(10, L / 3);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    const head = (P, dx, dy) => { ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P.x - dx * hs - dy * hs * 0.5, P.y - dy * hs + dx * hs * 0.5); ctx.lineTo(P.x - dx * hs + dy * hs * 0.5, P.y - dy * hs - dx * hs * 0.5); ctx.closePath(); ctx.fill(); };
+    head(B, ux, uy); head(A, -ux, -uy);
+    const tx = num(r1(v)) + ' cm', mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    ctx.font = '700 12px system-ui,sans-serif'; const tw = ctx.measureText(tx).width + 12;
+    ctx.fillStyle = TH.tagBg; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.fillRect(mx - tw / 2, my - 10, tw, 20); ctx.strokeRect(mx - tw / 2, my - 10, tw, 20);
+    ctx.fillStyle = '#ff8cc4'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tx, mx, my + 0.5);
+  });
+}
 function drawOverlay3() {
   const pr = prep(o3); if (!pr) return;
   const { ctx, W, H } = pr; ctx.clearRect(0, 0, W, H);
   const it = curItem();
+  if (it && it.visible !== false && !isWall(it)) drawRoomDist3(ctx, W, H, it);
   if (isArchi() || !it || !isCustom(it) || it.visible === false || drag3 && drag3.mode === 'orbit') return;
   const pn = it.params.panels[state.panelSel]; if (!pn) return;
   const b = panelBox(pn); if (!b) return;
