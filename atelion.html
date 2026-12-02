@@ -2248,11 +2248,13 @@ const o3 = $('#o3');
 /* flèches de distance aux murs en 3D (au sol) */
 function drawRoomDist3(ctx, W, H, it) {
   const q = roomDist(it), b = q.box, r = state.room, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, cb = camBasis();
-  const segs = [[b.x0, cy, 0, cy, q.g], [b.x1, cy, r.w, cy, q.d], [cx, b.y0, cx, 0, q.h], [cx, b.y1, cx, r.d, q.b]];
+  const e0 = it.z || 0, e1 = e0 + it.h;
+  const segs = [[b.x0, cy, 0, cy, q.g, 1, 1], [b.x1, cy, r.w, cy, q.d, 1, 1], [cx, b.y0, cx, 0, q.h, 1, 1], [cx, b.y1, cx, r.d, q.b, 1, 1],
+    [cx, cy, cx, cy, e0, 0, e0], [cx, cy, cx, cy, r.h - e1, e1, r.h]];
   const col = '#ff5ea8';
-  segs.forEach(([x0, y0, x1, y1, v], i) => {
-    if (Math.abs(v) < 0.05 || (q.hz !== undefined && (i < 2) !== q.hz)) return;
-    const A = proj3(cb, W, H, [x0, 1, y0]), B = proj3(cb, W, H, [x1, 1, y1]); if (!A || !B) return;
+  segs.forEach(([x0, y0, x1, y1, v, ya, yb], i) => {
+    if (Math.abs(v) < 0.05 || (q.hz !== undefined && i < 4 && (i < 2) !== q.hz)) return;
+    const A = proj3(cb, W, H, [x0, ya, y0]), B = proj3(cb, W, H, [x1, yb, y1]); if (!A || !B) return;
     const L = Math.hypot(B.x - A.x, B.y - A.y); if (L < 6) return;
     const ux = (B.x - A.x) / L, uy = (B.y - A.y) / L, hs = Math.min(10, L / 3);
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
@@ -3273,7 +3275,7 @@ function syncSelFields() {
 }
 function distHtml(it) {
   const d = roomDist(it);
-  return 'Distance aux murs (cm) :' + (d.hz === false ? '' : ' ← gauche <b>' + num(r1(d.g)) + '</b> · droite → <b>' + num(r1(d.d)) + '</b>') + (d.hz === true ? '' : ' · ↑ haut <b>' + num(r1(d.h)) + '</b> · bas ↓ <b>' + num(r1(d.b)) + '</b>');
+  return 'Distance aux murs (cm) :' + (d.hz === false ? '' : ' ← gauche <b>' + num(r1(d.g)) + '</b> · droite → <b>' + num(r1(d.d)) + '</b>') + (d.hz === true ? '' : ' · ↑ haut <b>' + num(r1(d.h)) + '</b> · bas ↓ <b>' + num(r1(d.b)) + '</b>') + '<br>Hauteur (cm) : ↓ sol <b>' + num(r1(it.z || 0)) + '</b> · plafond ↑ <b>' + num(r1(state.room.h - (it.z || 0) - it.h)) + '</b>';
 }
 function syncSelPos() {
   const it = curItem(); if (!it) return;
