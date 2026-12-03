@@ -3183,7 +3183,8 @@ function thumbParts(cv, parts, w, h, d, hex) {
   const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
   const k = Math.min(70 / (w + d * 0.45), 46 / (h + d * 0.3)) * 0.98, ox = 8 + d * 0.45 * k * 0.5, oy = 52;
   const px = (x, y, z0) => { const z = -z0; return [ox + (x + w / 2) * k + z * 0.45 * k * 0.8, oy - y * k - (z + d / 2) * 0.3 * k]; };
-  const sorted = parts.slice().sort((a, b) => ((a.z0 != null ? a.z0 : a.cz) - (b.z0 != null ? b.z0 : b.cz)));
+  const near = p => p.k === 'b' ? (p.z0 + p.z1) / 2 * 1.0 + (p.y0 + p.y1) / 2 * 0.9 + (p.x0 + p.x1) / 2 * 0.45 : p.cz + (p.y0 + p.y1) / 2 * 0.9 + p.cx * 0.45;
+  const sorted = parts.slice().sort((a, b) => near(a) - near(b));
   for (const p of sorted) {
     if (p.k !== 'b') { const c = px(p.cx, p.y1, p.cz); ctx.fillStyle = shade(hex, p.m || 1); ctx.beginPath(); ctx.ellipse(c[0], c[1], p.r * k, p.r * k * 0.4, 0, 0, 7); ctx.fill(); const b = px(p.cx, p.y0, p.cz); ctx.fillRect(c[0] - p.r * k, c[1], p.r * k * 2, b[1] - c[1]); continue; }
     const f = [[p.x0, p.y0, p.z1], [p.x1, p.y0, p.z1], [p.x1, p.y1, p.z1], [p.x0, p.y1, p.z1]].map(q => px(...q));
