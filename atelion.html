@@ -955,91 +955,6 @@ function defParams(def) {
   return o;
 }
 
-/* ---------- import GLB (modèles 3D CC0, mode Architecte) ---------- */
-const GLBC = new Map(); /* nom -> {state:'load'|'ok'|'err', tris, bb} */
-function parseGLB(buf) {
-  const dv = new DataView(buf);
-  if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('glb');
-  let off = 12, json = null, bin = null;
-  while (off < buf.byteLength) {
-    const len = dv.getUint32(off, true), typ = dv.getUint32(off + 4, true);
-    if (typ === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, len)));
-    else if (typ === 0x004E4942) bin = new Uint8Array(buf, off + 8, len);
-    off += 8 + len;
-  }
-  const acc = i => {
-    const a = json.accessors[i], bv = json.bufferViews[a.bufferView];
-    const nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], CT = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array }[a.componentType];
-    const base = (bin.byteOffset + (bv.byteOffset || 0) + (a.byteOffset || 0));
-    const stride = bv.byteStride ? bv.byteStride / CT.BYTES_PER_ELEMENT : nc, out = new Array(a.count);
-    const src = new CT(bin.buffer.slice(base, base + (a.count - 1) * stride * CT.BYTES_PER_ELEMENT + nc * CT.BYTES_PER_ELEMENT));
-    for (let k = 0; k < a.count; k++) { const r = []; for (let c = 0; c < nc; c++) r.push(src[k * stride + c]); out[k] = nc === 1 ? r[0] : r; }
-    return out;
-  };
-  const mul = (A, B) => { const R = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) R[c * 4 + r] += A[k * 4 + r] * B[c * 4 + k]; return R; };
-  const trs = n => {
-    if (n.matrix) return n.matrix.slice();
-    const t = n.translation || [0, 0, 0], q = n.rotation || [0, 0, 0, 1], s = n.scale || [1, 1, 1], [x, y, z, w] = q;
-    return [(1 - 2 * (y * y + z * z)) * s[0], (2 * (x * y + z * w)) * s[0], (2 * (x * z - y * w)) * s[0], 0,
-      (2 * (x * y - z * w)) * s[1], (1 - 2 * (x * x + z * z)) * s[1], (2 * (y * z + x * w)) * s[1], 0,
-      (2 * (x * z + y * w)) * s[2], (2 * (y * z - x * w)) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0, t[0], t[1], t[2], 1];
-  };
-  const tris = [];
-  const visit = (ni, M) => {
-    const n = json.nodes[ni], W = mul(M, trs(n));
-    if (n.mesh != null) for (const pr of json.meshes[n.mesh].primitives) {
-      const P = acc(pr.attributes.POSITION), N = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL) : null;
-      const idx = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
-      const mat = json.materials && json.materials[pr.material || 0], f = (mat && mat.pbrMetallicRoughness && mat.pbrMetallicRoughness.baseColorFactor) || [.8, .8, .8, 1];
-      const tp = p => [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]];
-      const tn = p => { const v = [W[0] * p[0] + W[4] * p[1] + W[8] * p[2], W[1] * p[0] + W[5] * p[1] + W[9] * p[2], W[2] * p[0] + W[6] * p[1] + W[10] * p[2]], l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-      for (let i = 0; i + 2 < idx.length; i += 3) {
-        const a = tp(P[idx[i]]), b = tp(P[idx[i + 1]]), c = tp(P[idx[i + 2]]);
-        let fn = null;
-        for (const [q, p] of [[a, idx[i]], [b, idx[i + 1]], [c, idx[i + 2]]]) tris.push(q[0], q[1], q[2], ...(N ? tn(N[p]) : (fn = fn || [0, 1, 0])), f[0], f[1], f[2]);
-      }
-    }
-    (n.children || []).forEach(ci => visit(ci, W));
-  };
-  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  ((json.scenes && json.scenes[json.scene || 0].nodes) || [0]).forEach(ni => visit(ni, I));
-  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
-  for (let i = 0; i < tris.length; i += 9) for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], tris[i + c]); mx[c] = Math.max(mx[c], tris[i + c]); }
-  /* normalisation : centré en x/z, posé sur le sol, boîte unité */
-  const sz = [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]], out = new Float32Array(tris.length);
-  for (let i = 0; i < tris.length; i += 9) {
-    out[i] = (tris[i] - mn[0]) / sz[0] - .5; out[i + 1] = (tris[i + 1] - mn[1]) / sz[1]; out[i + 2] = (tris[i + 2] - mn[2]) / sz[2] - .5;
-    for (let c = 3; c < 9; c++) out[i + c] = tris[i + c];
-  }
-  return { tris: out, size: sz };
-}
-function glbLoad(name) {
-  let e = GLBC.get(name);
-  if (e) return e;
-  e = { state: 'load' }; GLBC.set(name, e);
-  fetch('models/' + name + '.glb').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then(b => { Object.assign(e, parseGLB(b), { state: 'ok' }); partsCache.clear(); geomDirty = true; if (typeof draw === 'function') draw(); if (typeof renderLibrary === 'function') renderLibrary(); })
-    .catch(() => { e.state = 'err'; });
-  return e;
-}
-/* meuble = un bloc « boîte » (2D, collisions, sélection) portant le maillage 3D mis à l'échelle w×h×d */
-function buildGlb(name, flip) {
-  return P => {
-    const e = glbLoad(name), w = P.w, h = P.h, d = P.d;
-    const box = B(-w / 2, w / 2, 0, h, -d / 2, d / 2, { kind: 'glb' });
-    if (e.state !== 'ok') return [box];
-    const T = e.tris, o = new Float32Array(T.length), sg = flip ? -1 : 1;
-    for (let i = 0; i < T.length; i += 9) {
-      o[i] = T[i] * w * sg; o[i + 1] = T[i + 1] * h; o[i + 2] = T[i + 2] * d * sg;
-      const nx = T[i + 3] / w * sg, ny = T[i + 4] / h, nz = T[i + 5] / d * sg, l = Math.hypot(nx, ny, nz) || 1;
-      o[i + 3] = nx / l; o[i + 4] = ny / l; o[i + 5] = nz / l; o[i + 6] = T[i + 6]; o[i + 7] = T[i + 7]; o[i + 8] = T[i + 8];
-    }
-    box.tris = o;
-    return [box];
-  };
-}
-
-const GLBSZ = {"bathroomCabinet":[0.23,0.39,0.13],"bathroomCabinetDrawer":[0.43,0.472,0.32],"bathroomMirror":[0.301,0.435,0.144],"bathroomSink":[0.34,0.56,0.29],"bathroomSinkSquare":[0.43,0.58,0.3],"bathtub":[1.19,0.42,0.56],"bear":[0.39,0.45,0.247],"bedBunk":[0.571,0.85,1.095],"bedDouble":[0.956,0.375,1.125],"bedSingle":[0.571,0.375,1.125],"bench":[0.4,0.47,0.2],"benchCushion":[0.4,0.46,0.2],"benchCushionLow":[0.42,0.2,0.22],"bookcaseClosed":[0.4,0.85,0.25],"bookcaseClosedDoors":[0.4,0.85,0.25],"bookcaseClosedWide":[0.8,0.79,0.25],"bookcaseOpen":[0.4,0.88,0.25],"bookcaseOpenLow":[0.4,0.4,0.25],"books":[0.15,0.104,0.095],"cabinetBed":[0.266,0.233,0.215],"cabinetBedDrawer":[0.266,0.263,0.217],"cabinetBedDrawerTable":[0.266,0.263,0.217],"cabinetTelevision":[0.8,0.31,0.25],"cabinetTelevisionDoors":[0.8,0.31,0.26],"cardboardBoxClosed":[0.212,0.281,0.212],"cardboardBoxOpen":[0.372,0.281,0.212],"ceilingFan":[0.455,0.134,0.525],"chair":[0.2,0.47,0.2],"chairCushion":[0.2,0.46,0.2],"chairDesk":[0.335,0.608,0.314],"chairModernCushion":[0.2,0.46,0.2],"chairModernFrameCushion":[0.2,0.46,0.2],"chairRounded":[0.2,0.455,0.2],"coatRack":[0.448,0.28,0.134],"coatRackStanding":[0.273,0.77,0.273],"computerKeyboard":[0.282,0.028,0.118],"computerMouse":[0.05,0.024,0.085],"computerScreen":[0.393,0.294,0.104],"desk":[0.734,0.384,0.392],"deskCorner":[0.974,0.384,0.974],"doorway":[0.486,1.01,0.113],"doorwayFront":[0.486,1.01,0.113],"doorwayOpen":[0.486,1.01,0.089],"dryer":[0.39,0.47,0.38],"floorCorner":[0.55,0.05,0.55],"floorCornerRound":[0.55,0.05,0.55],"floorFull":[1,0.05,1],"floorHalf":[0.5,0.05,1],"hoodLarge":[0.43,0.37,0.285],"hoodModern":[0.43,0.4,0.285],"kitchenBar":[0.43,0.42,0.21],"kitchenBarEnd":[0.102,0.42,0.21],"kitchenBlender":[0.136,0.228,0.109],"kitchenCabinet":[0.43,0.45,0.45],"kitchenCabinetCornerInner":[0.46,0.45,0.46],"kitchenCabinetCornerRound":[0.45,0.45,0.45],"kitchenCabinetDrawer":[0.43,0.45,0.45],"kitchenCabinetUpper":[0.43,0.39,0.22],"kitchenCabinetUpperCorner":[0.215,0.39,0.21],"kitchenCabinetUpperDouble":[0.43,0.39,0.22],"kitchenCabinetUpperLow":[0.43,0.195,0.22],"kitchenCoffeeMachine":[0.19,0.177,0.24],"kitchenFridge":[0.43,0.92,0.292],"kitchenFridgeBuiltIn":[0.43,0.869,0.45],"kitchenFridgeLarge":[0.52,0.92,0.406],"kitchenFridgeSmall":[0.43,0.6,0.292],"kitchenMicrowave":[0.29,0.18,0.23],"kitchenSink":[0.43,0.49,0.45],"kitchenStove":[0.43,0.45,0.45],"kitchenStoveElectric":[0.43,0.45,0.45],"lampRoundFloor":[0.152,0.86,0.176],"lampRoundTable":[0.152,0.314,0.176],"lampSquareCeiling":[0.12,0.23,0.12],"lampSquareFloor":[0.12,0.86,0.12],"lampSquareTable":[0.12,0.29,0.12],"lampWall":[0.227,0.093,0.15],"laptop":[0.264,0.162,0.24],"loungeChair":[0.49,0.46,0.41],"loungeChairRelax":[0.49,0.63,0.675],"loungeDesignChair":[0.73,0.4,0.41],"loungeDesignSofa":[1.12,0.4,0.41],"loungeDesignSofaCorner":[1.35,0.4,1.35],"loungeSofa":[0.98,0.46,0.41],"loungeSofaCorner":[0.98,0.46,0.98],"loungeSofaLong":[0.98,0.46,0.82],"loungeSofaOttoman":[0.44,0.23,0.45],"paneling":[0.5,0.595,0.03],"pillow":[0.23,0.222,0.088],"pillowBlue":[0.23,0.129,0.063],"pillowBlueLong":[0.517,0.222,0.088],"pillowLong":[0.387,0.222,0.088],"plantSmall1":[0.095,0.14,0.095],"plantSmall2":[0.095,0.14,0.095],"plantSmall3":[0.098,0.145,0.085],"pottedPlant":[0.212,0.654,0.241],"radio":[0.315,0.228,0.098],"rugDoormat":[0.429,0.01,0.237],"rugRectangle":[1.57,0.01,0.92],"rugRound":[0.92,0.01,0.92],"rugRounded":[1.57,0.01,0.92],"rugSquare":[0.904,0.01,0.92],"shower":[0.562,1.094,0.582],"showerRound":[0.562,1.094,0.562],"sideTable":[0.534,0.384,0.22],"sideTableDrawers":[0.534,0.384,0.222],"speaker":[0.148,0.636,0.148],"speakerSmall":[0.148,0.298,0.133],"stairs":[1.823,1.34,0.79],"stairsCorner":[1.774,1.34,1.426],"stairsOpen":[1.823,1.34,0.79],"stairsOpenSingle":[1.823,1.34,0.79],"stoolBar":[0.265,0.435,0.23],"stoolBarSquare":[0.153,0.405,0.148],"table":[0.841,0.327,0.447],"tableCloth":[0.841,0.327,0.447],"tableCoffee":[0.661,0.23,0.4],"tableCoffeeGlass":[0.661,0.23,0.4],"tableCoffeeGlassSquare":[0.4,0.23,0.4],"tableCoffeeSquare":[0.4,0.23,0.4],"tableCross":[0.852,0.347,0.447],"tableCrossCloth":[0.852,0.347,0.447],"tableGlass":[0.841,0.327,0.447],"tableRound":[0.693,0.367,0.8],"televisionAntenna":[0.265,0.103,0.08],"televisionModern":[0.685,0.455,0.128],"televisionVintage":[0.41,0.27,0.27],"toaster":[0.188,0.13,0.1],"toilet":[0.313,0.451,0.477],"toiletSquare":[0.304,0.451,0.387],"trashcan":[0.208,0.428,0.234],"wall":[1,1.29,0.05],"wallCorner":[0.55,1.29,0.55],"wallCornerRond":[0.55,1.29,0.55],"wallDoorway":[1,1.29,0.089],"wallDoorwayWide":[1,1.29,0.089],"wallHalf":[0.5,1.29,0.05],"wallWindow":[1,1.29,0.089],"wallWindowSlide":[1,1.29,0.089],"washer":[0.39,0.47,0.39],"washerDryerStacked":[0.39,0.94,0.39]};
 /* ==========================================================================
    ARCHITECTE — couleurs, constructeurs et bibliothèque de meubles d'agencement
    Repère local identique à la menuiserie : x = largeur, y = hauteur, z = profondeur.
@@ -1456,100 +1371,6 @@ if (LIB.surMesure) { LIB.surMesure.role = 'wall'; LIB.surMesure.fc = 50; }
 
 const isWall = it => !!(it && LIB[it.type] && LIB[it.type].wall);
 const isOpening = it => !!(it && LIB[it.type] && LIB[it.type].opening);
-/* ==========================================================================
-   Modèles 3D Kenney (CC0) : remplacent les anciens blocs quand un modèle existe.
-   Les dimensions restent celles du meuble réel (le modèle est mis à l'échelle w × h × d).
-   ========================================================================== */
-const GLB_SWAP = {
-  canape: ['loungeSofaLong', 210, 85, 92], canape2: ['loungeSofa', 160, 82, 88], canapeAngle: ['loungeSofaCorner', 250, 85, 250],
-  fauteuil: ['loungeChair', 82, 85, 84], tableBasse: ['tableCoffee', 100, 40, 55], buffet: ['cabinetTelevisionDoors', 180, 70, 42],
-  tv: ['televisionModern', 110, 68, 22],
-  frigo: ['kitchenFridge', 60, 185, 65], frigoAm: ['kitchenFridgeLarge', 92, 178, 72], cuisiniere: ['kitchenStove', 60, 90, 60],
-  evier: ['kitchenSink', 120, 90, 60], hotte: ['hoodModern', 60, 70, 50], tabouret: ['stoolBar', 38, 65, 38],
-  tableHaute: ['kitchenBar', 150, 100, 55], colonneCuisine: ['bookcaseClosedDoors', 60, 205, 55],
-  lit160: ['bedDouble', 165, 80, 205], lit90: ['bedSingle', 95, 75, 195], chevet: ['cabinetBedDrawerTable', 45, 52, 40],
-  armoire: ['bookcaseClosedWide', 150, 210, 60], caisson: ['cabinetBedDrawer', 45, 55, 45],
-  fauteuilBureau: ['chairDesk', 60, 100, 60], ecran: ['computerScreen', 55, 42, 20],
-  baignoire: ['bathtub', 170, 58, 75], douche: ['shower', 90, 200, 90], vasque: ['bathroomCabinetDrawer', 80, 85, 50],
-  wc: ['toilet', 38, 78, 68], laveLinge: ['washer', 60, 85, 60], colonneSdb: ['bookcaseOpen', 35, 150, 30],
-  tapis: ['rugRectangle', 200, 1.5, 140], tapisRond: ['rugRound', 160, 1.5, 160],
-  plante: ['pottedPlant', 45, 120, 45], lampadaire: ['lampRoundFloor', 30, 165, 30]
-};
-Object.keys(GLB_SWAP).forEach(id => {
-  const [g, w, h, d] = GLB_SWAP[id], def = LIB[id];
-  if (!def) return;
-  def.build = buildGlb(g); def.params = []; def.glb = g; def.dims = { w, h, d };
-});
-/* nouveaux meubles issus du kit : dimensions déduites du modèle (échelle uniforme sur w, h ou d) */
-function glbNew(id, g, label, acat, by, ref, o) {
-  const s = GLBSZ[g], k = ref / s[by === 'w' ? 0 : by === 'h' ? 1 : 2], r = v => Math.round(v * 10) / 10;
-  const dims = { w: r(s[0] * k), h: r(s[1] * k), d: r(s[2] * k) };
-  if (o && o.flat) dims.h = 1.5;
-  D(id, Object.assign({ label, acat, color: 'chene', dims, build: buildGlb(g), params: [], glb: g, fc: 0 }, o));
-}
-const ONTOP_BUREAU = ['bureau', 'bureau3d', 'bureauAngle'];
-/* Salon */
-glbNew('canapeDesign', 'loungeDesignSofa', 'Canapé design', 'Salon', 'w', 190, { role: 'wall', grp: 'salon', fc: 70 });
-glbNew('canapeDesignAngle', 'loungeDesignSofaCorner', 'Canapé d’angle design', 'Salon', 'w', 240, { role: 'wall', grp: 'salon', fc: 40 });
-glbNew('canapePouf', 'loungeSofaOttoman', 'Pouf repose-pieds', 'Salon', 'w', 60, { role: 'free', grp: 'salon', fc: 0 });
-glbNew('fauteuilDesign', 'loungeDesignChair', 'Fauteuil design', 'Salon', 'w', 75, { role: 'wall', grp: 'salon', fc: 50 });
-glbNew('fauteuilRelax', 'loungeChairRelax', 'Fauteuil relax', 'Salon', 'w', 80, { role: 'wall', grp: 'salon', fc: 50 });
-glbNew('tableBasseVerre', 'tableCoffeeGlass', 'Table basse verre', 'Salon', 'w', 100, { role: 'free', grp: 'salon' });
-glbNew('tableBasseCarree', 'tableCoffeeSquare', 'Table basse carrée', 'Salon', 'w', 75, { role: 'free', grp: 'salon' });
-glbNew('meubleTvBas', 'cabinetTelevision', 'Meuble TV ouvert', 'Salon', 'w', 150, { role: 'wall', grp: 'salon', fc: 60 });
-glbNew('tvAncienne', 'televisionVintage', 'Télévision ancienne', 'Salon', 'w', 60, { role: 'ontop', onTop: ['meubleTV', 'meubleTvBas', 'buffet', 'commode', 'bureau'], grp: 'salon' });
-glbNew('bibliothequeFermee', 'bookcaseClosed', 'Bibliothèque fermée', 'Salon', 'h', 190, { role: 'wall', grp: 'salon', fc: 70 });
-glbNew('bibliothequeOuverte', 'bookcaseOpen', 'Bibliothèque ouverte', 'Salon', 'h', 180, { role: 'wall', grp: 'salon', fc: 70 });
-glbNew('bibliothequeBasse', 'bookcaseOpenLow', 'Bibliothèque basse', 'Salon', 'w', 100, { role: 'wall', grp: 'salon', fc: 60 });
-glbNew('banc', 'benchCushion', 'Banc à coussin', 'Salon', 'w', 110, { role: 'wall', grp: 'salon', fc: 40 });
-glbNew('bout', 'sideTable', 'Bout de canapé', 'Salon', 'w', 45, { role: 'free', grp: 'salon' });
-glbNew('radio', 'radio', 'Radio', 'Salon', 'w', 30, { role: 'ontop', onTop: ['meubleTV', 'meubleTvBas', 'buffet', 'commode', 'bibliothequeBasse'], grp: 'salon' });
-/* Cuisine & repas */
-glbNew('tableRonde3d', 'tableRound', 'Table ronde', 'Cuisine', 'd', 110, { role: 'free', grp: 'cuisine' });
-glbNew('tableVerre', 'tableGlass', 'Table en verre', 'Cuisine', 'w', 160, { role: 'free', grp: 'cuisine' });
-glbNew('tableCroisee', 'tableCross', 'Table pieds croisés', 'Cuisine', 'w', 160, { role: 'free', grp: 'cuisine' });
-glbNew('chaiseSimple', 'chair', 'Chaise', 'Cuisine', 'h', 90, { role: 'chair', grp: 'cuisine' });
-glbNew('chaiseCoussin', 'chairCushion', 'Chaise à coussin', 'Cuisine', 'h', 90, { role: 'chair', grp: 'cuisine' });
-glbNew('chaiseModerne', 'chairModernCushion', 'Chaise moderne', 'Cuisine', 'h', 88, { role: 'chair', grp: 'cuisine' });
-glbNew('chaiseRonde', 'chairRounded', 'Chaise arrondie', 'Cuisine', 'h', 85, { role: 'chair', grp: 'cuisine' });
-glbNew('meubleBasCuisine', 'kitchenCabinet', 'Meuble bas cuisine', 'Cuisine', 'w', 60, { color: 'blanc', role: 'wall', grp: 'cuisine', fc: 90 });
-glbNew('meubleTiroirsCuisine', 'kitchenCabinetDrawer', 'Meuble bas à tiroirs', 'Cuisine', 'w', 60, { color: 'blanc', role: 'wall', grp: 'cuisine', fc: 90 });
-glbNew('meubleHautCuisine', 'kitchenCabinetUpper', 'Meuble haut cuisine', 'Cuisine', 'w', 60, { color: 'blanc', elev: 140, role: 'wall', grp: 'cuisine' });
-glbNew('meubleHautDouble', 'kitchenCabinetUpperDouble', 'Meuble haut double', 'Cuisine', 'w', 120, { color: 'blanc', elev: 140, role: 'wall', grp: 'cuisine' });
-glbNew('cuisiniereElec', 'kitchenStoveElectric', 'Cuisinière électrique', 'Cuisine', 'w', 60, { color: 'inox', role: 'wall', grp: 'cuisine', fc: 90 });
-glbNew('frigoEncastre', 'kitchenFridgeBuiltIn', 'Frigo encastrable', 'Cuisine', 'w', 60, { color: 'inox', role: 'wall', grp: 'cuisine', fc: 80 });
-glbNew('petitFrigo', 'kitchenFridgeSmall', 'Petit frigo', 'Cuisine', 'w', 55, { color: 'inox', role: 'wall', grp: 'cuisine', fc: 70 });
-glbNew('microondes', 'kitchenMicrowave', 'Micro-ondes', 'Cuisine', 'w', 45, { color: 'inox', role: 'ontop', onTop: ['meubleBasCuisine', 'meubleTiroirsCuisine', 'evier'], grp: 'cuisine' });
-glbNew('machineCafe', 'kitchenCoffeeMachine', 'Machine à café', 'Cuisine', 'w', 25, { color: 'inox', role: 'ontop', onTop: ['meubleBasCuisine', 'meubleTiroirsCuisine', 'evier'], grp: 'cuisine' });
-glbNew('poubelle', 'trashcan', 'Poubelle', 'Cuisine', 'h', 60, { color: 'inox', role: 'corner', grp: 'cuisine' });
-/* Chambre */
-glbNew('litSuperpose', 'bedBunk', 'Lits superposés', 'Chambre', 'd', 200, { role: 'wall', grp: 'chambre', fc: 60 });
-glbNew('tableChevetTiroir', 'cabinetBedDrawer', 'Chevet à tiroir', 'Chambre', 'w', 45, { role: 'bedside', grp: 'chambre' });
-glbNew('chevetOuvert', 'cabinetBed', 'Chevet ouvert', 'Chambre', 'w', 45, { role: 'bedside', grp: 'chambre' });
-glbNew('portemanteau', 'coatRackStanding', 'Portemanteau', 'Chambre', 'h', 175, { color: 'noir', role: 'corner', grp: 'chambre' });
-/* Bureau */
-glbNew('bureau3d', 'desk', 'Bureau', 'Bureau', 'w', 140, { role: 'wall', grp: 'bureau', fc: 60 });
-glbNew('bureauAngle', 'deskCorner', 'Bureau d’angle', 'Bureau', 'w', 160, { role: 'wall', grp: 'bureau', fc: 60 });
-glbNew('ordiPortable', 'laptop', 'Ordinateur portable', 'Bureau', 'w', 34, { role: 'ontop', onTop: ONTOP_BUREAU, grp: 'bureau', color: 'inox' });
-glbNew('clavier', 'computerKeyboard', 'Clavier', 'Bureau', 'w', 44, { role: 'ontop', onTop: ONTOP_BUREAU, grp: 'bureau', color: 'noir' });
-glbNew('livres', 'books', 'Pile de livres', 'Bureau', 'w', 22, { role: 'ontop', onTop: ONTOP_BUREAU.concat(['bibliothequeBasse', 'meubleTvBas']), grp: 'bureau' });
-/* Salle de bain */
-glbNew('miroirSdb', 'bathroomMirror', 'Miroir salle de bain', 'Salle de bain', 'w', 60, { color: 'verre', elev: 110, role: 'wall', grp: 'sdb' });
-glbNew('lavaboCarre', 'bathroomSinkSquare', 'Lavabo carré', 'Salle de bain', 'w', 60, { color: 'porcelaine', role: 'wall', grp: 'sdb', fc: 60 });
-glbNew('meubleSdbTiroir', 'bathroomCabinetDrawer', 'Meuble sous vasque', 'Salle de bain', 'w', 70, { color: 'blanc', role: 'wall', grp: 'sdb', fc: 60 });
-glbNew('wcCarre', 'toiletSquare', 'WC carré', 'Salle de bain', 'w', 38, { color: 'porcelaine', role: 'wall', grp: 'sdb', fc: 60 });
-glbNew('doucheRonde', 'showerRound', 'Douche d’angle arrondie', 'Salle de bain', 'w', 90, { color: 'porcelaine', role: 'corner', grp: 'sdb', fc: 60 });
-glbNew('secheLinge', 'dryer', 'Sèche-linge', 'Salle de bain', 'w', 60, { color: 'blanc', role: 'wall', grp: 'sdb', fc: 70 });
-glbNew('colonneLaverie', 'washerDryerStacked', 'Lave-linge + sèche-linge', 'Salle de bain', 'w', 60, { color: 'blanc', role: 'wall', grp: 'sdb', fc: 70 });
-/* Déco */
-glbNew('tapisArrondi', 'rugRounded', 'Tapis arrondi', 'Déco & divers', 'w', 180, { flat: true, color: 'tissuBeige', role: 'rug' });
-glbNew('tapisCarre', 'rugSquare', 'Tapis carré', 'Déco & divers', 'w', 160, { flat: true, color: 'tissuBleu', role: 'rug' });
-glbNew('paillasson', 'rugDoormat', 'Paillasson', 'Déco & divers', 'w', 70, { flat: true, color: 'beton', role: 'rug' });
-glbNew('lampeTable', 'lampRoundTable', 'Lampe de table', 'Déco & divers', 'h', 40, { color: 'moutarde', role: 'ontop', onTop: ['meubleTV', 'meubleTvBas', 'buffet', 'commode', 'chevet', 'tableChevetTiroir', 'chevetOuvert', 'bout'], grp: 'salon' });
-glbNew('lampadaireCarre', 'lampSquareFloor', 'Lampadaire carré', 'Déco & divers', 'h', 165, { color: 'noir', role: 'corner' });
-glbNew('enceinte', 'speaker', 'Enceinte colonne', 'Déco & divers', 'h', 90, { color: 'noir', role: 'corner' });
-glbNew('petitePlante', 'plantSmall1', 'Petite plante', 'Déco & divers', 'h', 30, { color: 'tissuVert', role: 'ontop', onTop: ['meubleTV', 'meubleTvBas', 'buffet', 'commode', 'bibliothequeBasse', 'bout', 'bureau3d'], grp: 'salon' });
-glbNew('ventilateur', 'ceilingFan', 'Ventilateur de plafond', 'Déco & divers', 'w', 90, { color: 'blanc', elev: 237, role: 'free' });
 
 /* ==========================================================================
    ÉTAT, HISTORIQUE, GÉOMÉTRIE
@@ -2134,14 +1955,6 @@ function buildScene() {
       if (sel) col = mixC(col, [1, 0.8, 0.5], 0.10);
       if (isSelPn) col = mixC(col, ORANGE, 0.5);
       const ea = isSelPn ? hi : edge;
-      if (p.tris) {
-        const T = p.tris, tint = sel ? 0.10 : 0;
-        for (let i = 0; i < T.length; i += 9) {
-          let cc = [T[i + 6], T[i + 7], T[i + 8]]; if (sel) cc = mixC(cc, [1, 0.8, 0.5], tint);
-          pv(Wp(T[i], T[i + 1], T[i + 2]), Nn(T[i + 3], T[i + 4], T[i + 5]), cc);
-        }
-        continue;
-      }
       if (p.k === 'b') {
         const { x0, x1, y0, y1, z0, z1 } = p;
         const P = [Wp(x0, y0, z0), Wp(x1, y0, z0), Wp(x1, y0, z1), Wp(x0, y0, z1), Wp(x0, y1, z0), Wp(x1, y1, z0), Wp(x1, y1, z1), Wp(x0, y1, z1)];
@@ -3374,21 +3187,6 @@ function thumbParts(cv, parts, w, h, d, hex) {
   const sorted = parts.slice().sort((a, b) => near(a) - near(b));
   for (const p of sorted) {
     if (p.k !== 'b') { const c = px(p.cx, p.y1, p.cz); ctx.fillStyle = shade(hex, p.m || 1); ctx.beginPath(); ctx.ellipse(c[0], c[1], p.r * k, p.r * k * 0.4, 0, 0, 7); ctx.fill(); const b = px(p.cx, p.y0, p.cz); ctx.fillRect(c[0] - p.r * k, c[1], p.r * k * 2, b[1] - c[1]); continue; }
-    if (p.tris) {
-      const T = p.tris, L = [];
-      for (let i = 0; i < T.length; i += 27) {
-        const v = [0, 9, 18].map(o => [T[i + o], T[i + o + 1], T[i + o + 2]]);
-        L.push({ v, z: (v[0][2] + v[1][2] + v[2][2]) / 3 + (v[0][1] + v[1][1] + v[2][1]) / 3 * 0.9 + (v[0][0] + v[1][0] + v[2][0]) / 3 * 0.45, n: [T[i + 3], T[i + 4], T[i + 5]], c: [T[i + 6], T[i + 7], T[i + 8]] });
-      }
-      L.sort((a, b) => a.z - b.z);
-      for (const q of L) {
-        if (q.n[0] * 0.45 + q.n[1] * 0.9 + q.n[2] < 0.05) continue;
-        const lum = clamp(0.55 + 0.25 * q.n[1] + 0.2 * q.n[2] + 0.1 * q.n[0], 0.35, 1.1);
-        ctx.beginPath(); q.v.forEach((u, j) => { const r = px(u[0], u[1], u[2]); j ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1]); }); ctx.closePath();
-        const col = q.c.map(x => Math.round(clamp(x * lum, 0, 1) * 255)); ctx.fillStyle = `rgb(${col})`; ctx.fill(); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .4; ctx.stroke();
-      }
-      continue;
-    }
     const f = [[p.x0, p.y0, p.z1], [p.x1, p.y0, p.z1], [p.x1, p.y1, p.z1], [p.x0, p.y1, p.z1]].map(q => px(...q));
     const t = [[p.x0, p.y1, p.z0], [p.x1, p.y1, p.z0], [p.x1, p.y1, p.z1], [p.x0, p.y1, p.z1]].map(q => px(...q));
     const s = [[p.x1, p.y0, p.z0], [p.x1, p.y0, p.z1], [p.x1, p.y1, p.z1], [p.x1, p.y1, p.z0]].map(q => px(...q));
