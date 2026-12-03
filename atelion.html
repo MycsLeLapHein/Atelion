@@ -1525,6 +1525,34 @@ glbNew('poeleGranules', 'poele_a_granules', 'Poêle à granulés', 'Chauffage', 
 glbNew('pianoDroit', 'piano_droit', 'Piano droit', 'Salon', { role: 'wall', grp: 'salon', fc: 80 });
 ['radiateur', 'seche'].forEach(id => { if (LIB[id]) LIB[id].acat = id === 'seche' ? 'Salle de bain' : 'Chauffage'; });
 
+/* meubles de l'atelier : en mode Architecte, on utilise une copie « g_ » avec le modèle 3D ; l'original reste intact pour la Menuiserie */
+const GLB_COPY = {
+  placard: ['placard_2_portes', 94, 215, 59.7, 0],
+  bibliotheque: ['bibliotheque', 92, 191, 34, 0],
+  commode: ['commode_3_tiroirs', 94, 85.5, 51, 0],
+  meubleTV: ['meuble_tv', 154, 53, 42.4, 0],
+  etagere: ['etagere_murale', 80, 38, 22, 140],
+  table: ['table', 140, 75, 80, 0],
+  tableRonde: ['table_ronde', 110, 75, 110, 0],
+  bureau: ['bureau', 140, 75, 70, 0],
+  chaise: ['chaise', 44, 90, 44, 0],
+  banc: ['banc', 120, 45, 35, 0],
+  meubleBas: ['meuble_bas_plan_travail', 62, 90, 63, 0],
+  ilot: ['ilot_central', 190, 91.2, 90, 0],
+  meubleHaut: ['meuble_haut', 60, 70, 38.5, 145],
+  lit: ['lit_140x190', 150, 95, 200, 0],
+  escalier: ['escalier_droit', 100, 267.3, 348.8, 0],
+  bloc: ['bloc_caisse', 51, 51.2, 51.2, 0],
+  colonne: ['colonne_ronde', 40, 250, 40, 0]
+};
+Object.keys(GLB_COPY).forEach(id => {
+  const o = LIB[id], [g, w, h, d, e] = GLB_COPY[id];
+  if (!o) return;
+  const c = Object.assign({}, o, { id: 'g_' + id, build: buildGlb(g), params: [], glb: g, dims: { w, h, d } });
+  delete c.cat; delete c.labels; if (e) c.elev = e;
+  LIB['g_' + id] = c; o.hideLib = true;
+});
+
 /* ==========================================================================
    ÉTAT, HISTORIQUE, GÉOMÉTRIE
    ========================================================================== */
@@ -2868,7 +2896,7 @@ function renderLibraryArchi() {
       });
       return;
     }
-    const ids = Object.keys(LIB).filter(id => LIB[id].acat === cat && (!q || LIB[id].label.toLowerCase().includes(q)));
+    const ids = Object.keys(LIB).filter(id => LIB[id].acat === cat && !LIB[id].hideLib && (!q || LIB[id].label.toLowerCase().includes(q)));
     if (!ids.length) return;
     const h = document.createElement('div'); h.className = 'cat'; h.textContent = cat; box.appendChild(h);
     const g = document.createElement('div'); g.className = 'cards'; box.appendChild(g);

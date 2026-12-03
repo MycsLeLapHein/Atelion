@@ -100,3 +100,7 @@ Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa pro
 - **3D** : les murs gênants sont masqués ou coupés selon la caméra (bouton « Murs »).
 - Les projets `.json` existants restent compatibles (la partie Architecte est stockée à part).
 - **Règles de placement** (panneau de droite, rien de sélectionné) : « A à côté de B », « A loin de B », « A face à B », « A contre le mur nord/sud/est/ouest ». Chaque clic sur « Placer » propose une **autre variante** (1 = la meilleure ; ◀ ▶ pour naviguer), en respectant les règles ; le message indique si une règle n'a pas pu être respectée. Les règles sont sauvegardées avec le projet.
+
+## Modèles 3D — mode Architecte
+
+Les meubles de l'Architecte utilisent un pack de modèles 3D CC0 (style low-poly arrondi, couleurs unies), chargés à la demande depuis le dossier `models/` (fichiers .glb, mis en cache par le service worker). Chaque meuble démarre à sa taille réelle ; le modèle est mis à l'échelle largeur × hauteur × profondeur. Catégorie « Chauffage » : cheminée, poêle à bois, poêle à granulés, radiateur. Les murs, portes, fenêtres et baies restent générés par l'appli. Le mode Menuiserie n'est pas modifié : en Architecte, les formes de l'atelier (table, chaise, placard…) sont remplacées dans la bibliothèque par leur version modèle 3D.
