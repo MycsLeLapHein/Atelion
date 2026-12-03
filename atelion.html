@@ -220,28 +220,28 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--line2);color:var(--
 
 /* ---------- bascule Menuiserie / Architecte ---------- */
 #modeSeg{border-color:var(--acc)}
-#modeSeg button.on{background:var(--acc);color:#07131b;font-weight:700}
+#modeSeg button.on{background:var(--acc);color:#06150f;font-weight:700}
 body[data-mode="atelier"] #modeSeg button.on{color:#1b1206}
 .archi-only{display:none}
 body[data-mode="archi"] .archi-only{display:inline-block}
 body[data-mode="archi"]{
-  --bg:#08131c; --bg2:#0d1c28; --bg3:#142b3b; --line:#1f4156; --line2:#2b5873;
-  --txt:#e3f1f8; --mut:#8fb4c8; --dim:#5f8aa1; --acc:#2fc4e6; --acc2:#8fe3f6; --ok:#6fd0a0; --bad:#ee7a6a;
+  --bg:#101312; --bg2:#171b19; --bg3:#202622; --line:#2e3631; --line2:#414c45;
+  --txt:#e9efeb; --mut:#9baba3; --dim:#6c7a73; --acc:#3fb68b; --acc2:#8fdcbc; --ok:#a3d977; --bad:#ee7a6a;
 }
-body[data-mode="archi"] #top{background:linear-gradient(180deg,#0f2231,#0b1a26);border-bottom-color:#1f4156}
-body[data-mode="archi"] .btn:hover:not(:disabled){background:#1a3a4f}
-body[data-mode="archi"] .btn.pri{color:#04141c}
-body[data-mode="archi"] .card.hero{background:linear-gradient(135deg,#123349,#142b3b);border-color:#2b6a8a}
-body[data-mode="archi"] .brand svg rect{fill:#2fc4e6}
-body[data-mode="archi"] .brand svg path,body[data-mode="archi"] .brand svg rect+path+rect{fill:#04141c}
-body[data-mode="archi"] .ovl .btn{background:rgba(13,28,40,.92)}
-body[data-mode="archi"] #status{background:#0b1a26}
-#wallBar{display:none;position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;background:rgba(13,28,40,.96);border:1px solid var(--acc);border-radius:10px;padding:7px 12px;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}
+body[data-mode="archi"] #top{background:linear-gradient(180deg,#1a1f1c,#141816);border-bottom-color:#2e3631}
+body[data-mode="archi"] .btn:hover:not(:disabled){background:#2a332e}
+body[data-mode="archi"] .btn.pri{color:#06150f}
+body[data-mode="archi"] .card.hero{background:linear-gradient(135deg,#1d2a24,#202622);border-color:#3b6b58}
+body[data-mode="archi"] .brand svg rect{fill:#3fb68b}
+body[data-mode="archi"] .brand svg path,body[data-mode="archi"] .brand svg rect+path+rect{fill:#06150f}
+body[data-mode="archi"] .ovl .btn{background:rgba(23,27,25,.92)}
+body[data-mode="archi"] #status{background:#131715}
+#wallBar{display:none;position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;background:rgba(23,27,25,.96);border:1px solid var(--acc);border-radius:10px;padding:7px 12px;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}
 #wallBar.show{display:flex}
 #wallBar span{font-weight:700;color:var(--acc2)}
 #wallBar input{width:54px;background:var(--bg3);border:1px solid var(--line2);border-radius:6px;padding:3px 5px}
 #wallBar small{color:var(--mut);width:100%;text-align:center}
-body[data-mode="archi"] .ovl .btn.pri{background:var(--acc);color:#04141c;border-color:var(--acc)}
+body[data-mode="archi"] .ovl .btn.pri{background:var(--acc);color:#06150f;border-color:var(--acc)}
 #selBody select{background:var(--bg3);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;width:100%}
 details.more{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
 details.more summary{cursor:pointer;color:var(--mut);font-size:12px}
@@ -1639,7 +1639,7 @@ function ck(tag) {
 }
 function restore(s) {
   const d = JSON.parse(s);
-  state.project = d.project; state.room = d.room; state.items = d.items;
+  const cid = state.project && state.project.cloudId; state.project = d.project; if (cid) state.project.cloudId = cid; state.room = d.room; state.items = d.items;
   partsCache.clear(); geomDirty = true;
   if (!curItem()) state.sel = null;
   lastCk.tag = null;
@@ -2557,16 +2557,17 @@ const TH_ATELIER = {
   gl: [0.055, 0.05, 0.04], glFloor: [0.22, 0.2, 0.16], glGrid: [1, 0.95, 0.8, 0.07], glRoom: [0.7, 0.62, 0.45, 0.55]
 };
 const TH_ARCHI = {
-  bg: '#08121b', floor: '#102536', grid: '140,205,235', wallLine: '#7fd0ea', acc: '#2fc4e6', acc2: '#8fe3f6', accFill: 'rgba(47,196,230,.10)',
-  tagBg: 'rgba(8,18,27,.92)', rulerBg: '#0d1c28', rulerLine: '#21475e', rulerTxt: '#8fb4c8', rulerTick: '#5f8aa1', rulerCorner: '#12293a',
-  wallFill: '#dfe7ea', wallEdge: '#0a1a25', door: '#bfeaf6', name: '#d4f3fb', dist: 'rgba(143,227,246,.9)', distLine: 'rgba(143,227,246,.45)',
-  gl: [0.03, 0.07, 0.105], glFloor: [0.5, 0.44, 0.36], glGrid: [0.7, 0.9, 1, 0.09], glRoom: [0.5, 0.8, 0.95, 0.5]
+  bg: '#101312', floor: '#1b2420', grid: '170,215,195', wallLine: '#8fdcbc', acc: '#3fb68b', acc2: '#8fdcbc', accFill: 'rgba(63,182,139,.10)',
+  tagBg: 'rgba(16,19,18,.92)', rulerBg: '#171b19', rulerLine: '#2e3631', rulerTxt: '#9baba3', rulerTick: '#6c7a73', rulerCorner: '#202622',
+  wallFill: '#e4e8e5', wallEdge: '#151a17', door: '#cfe8dc', name: '#dff5ea', dist: 'rgba(143,220,188,.9)', distLine: 'rgba(143,220,188,.45)',
+  gl: [0.06, 0.075, 0.07], glFloor: [0.5, 0.46, 0.38], glGrid: [0.8, 1, 0.9, 0.09], glRoom: [0.55, 0.85, 0.72, 0.5]
 };
 let TH = TH_ATELIER;
 
 const newArchWS = () => ({
   room: { w: 500, d: 400, h: 250 }, items: [], sel: null, v2: { ox: 0, oy: 0, zoom: 1 },
-  cam: { yaw: 0.72, pitch: 0.55, dist: 900, target: { x: 250, y: 60, z: 200 } }, panelSel: 0, hist: { u: [], r: [] }, fit2: true, inited: false, camFit: false, rules: [], autoVar: 0
+  cam: { yaw: 0.72, pitch: 0.55, dist: 900, target: { x: 250, y: 60, z: 200 } }, panelSel: 0, hist: { u: [], r: [] }, fit2: true, inited: false, camFit: false, rules: [], autoVar: 0,
+  proj: { name: 'Agencement', client: '', date: today() }
 });
 state.mode = 'atelier'; state.ws = { atelier: null, archi: newArchWS() };
 state.tool = null; state.wallMode = 'auto'; state.wallT = 10; state.wallDraft = null; state.wallHover = null;
@@ -2575,11 +2576,11 @@ const finList = () => isArchi() ? FIN_ARCHI : FIN_ATELIER;
 
 /* ---------- bascule des espaces de travail ---------- */
 function stashWS() {
-  state.ws[state.mode] = Object.assign(state.ws[state.mode] || {}, { room: state.room, items: state.items, sel: state.sel, v2: state.v2, cam: state.cam, panelSel: state.panelSel, hist: { u: hist.u, r: hist.r }, fit2: _fit2, rules: state.rules || [], autoVar: state.autoVar || 0 });
+  state.ws[state.mode] = Object.assign(state.ws[state.mode] || {}, { room: state.room, items: state.items, sel: state.sel, v2: state.v2, cam: state.cam, panelSel: state.panelSel, hist: { u: hist.u, r: hist.r }, fit2: _fit2, rules: state.rules || [], autoVar: state.autoVar || 0, proj: state.project });
 }
 function loadWS(m) {
   const w = state.ws[m];
-  state.mode = m; state.room = w.room; state.items = w.items; state.sel = w.sel; state.v2 = w.v2; state.cam = w.cam; state.panelSel = w.panelSel || 0; state.rules = w.rules || []; state.autoVar = w.autoVar || 0;
+  state.mode = m; state.room = w.room; state.items = w.items; state.sel = w.sel; state.v2 = w.v2; state.cam = w.cam; state.panelSel = w.panelSel || 0; state.rules = w.rules || []; state.autoVar = w.autoVar || 0; if (w.proj) state.project = w.proj;
   hist.u = w.hist.u; hist.r = w.hist.r; _fit2 = true; lastCk.tag = null;
   document.body.dataset.mode = m; TH = m === 'archi' ? TH_ARCHI : TH_ATELIER;
   partsCache.clear(); geomDirty = true; WALL_SIG = '';
@@ -2642,10 +2643,12 @@ function setMode(m) {
   else loadWS('atelier');
   afterModeChange();
 }
-function hasAnyItems() {
-  const other = state.mode === 'archi' ? state.ws.atelier : state.ws.archi;
-  return state.items.length > 0 || !!(other && other.items && other.items.length > (other === state.ws.archi ? 6 : 0));
+/* un mode « a du contenu » s'il contient des éléments (Architecte : au-delà des 4 murs + porte + fenêtre de départ) */
+function modeHasContent(m) {
+  stashWS(); const w = state.ws[m];
+  return !!(w && w.items && w.items.length > (m === 'archi' ? 6 : 0));
 }
+function hasAnyItems() { return modeHasContent(state.mode); }
 function syncModeUI() {
   const ar = isArchi();
   document.body.dataset.mode = state.mode; TH = ar ? TH_ARCHI : TH_ATELIER;
@@ -2655,7 +2658,7 @@ function syncModeUI() {
   $('#mMode').textContent = ar ? '🏠 Architecte' : '🪚 Menuiserie';
   $('#libSearch').placeholder = ar ? 'Chercher un meuble, une pièce…' : 'Chercher une forme…';
   $('#sHint').textContent = ar ? 'R = pivoter · D = dupliquer · Suppr = effacer · A = placer auto · W = tracer un mur · M = changer de mode' : 'R = pivoter · D = dupliquer · Suppr = effacer · Échap = désélectionner';
-  $('#themeMeta').setAttribute('content', ar ? '#0b1a26' : '#14130f');
+  $('#themeMeta').setAttribute('content', ar ? '#141816' : '#14130f');
   document.title = ar ? 'Atelion — plan d’architecte' : 'Atelion — plans de menuiserie';
   syncRoom(); renderLibrary(); renderSel(); renderItems(); renderTotals();
 }
@@ -3840,14 +3843,25 @@ function helpHtml() {
 /* ==========================================================================
    PROJET : fichier, sauvegarde auto
    ========================================================================== */
+const mkProj = (p, def) => { p = p || {}; const o = { name: p.name || def, client: p.client || '', date: p.date || today() }; if (p.cloudId) o.cloudId = p.cloudId; return o; };
+const togglesNow = () => ({ grid: state.grid, snap: state.snap, labels: state.labels, dims: state.dims, shadows: state.shadows, edges: state.edges });
+/* tout (sauvegarde locale du navigateur) : les deux modes, chacun avec SON projet */
 function projectData() {
   stashWS();
   const A = state.ws.atelier, R = state.ws.archi;
-  return { v: 1, app: 'menuiserie-3d', project: state.project, room: A.room, items: A.items, view: state.view, view2d: A.v2, cam: A.cam,
-    toggles: { grid: state.grid, snap: state.snap, labels: state.labels, dims: state.dims, shadows: state.shadows, edges: state.edges },
-    mode: state.mode, archi: { room: R.room, items: R.items, view2d: R.v2, cam: R.cam, inited: R.inited, camFit: R.camFit, rules: R.rules || [] } };
+  return { v: 2, app: 'menuiserie-3d', project: A.proj, room: A.room, items: A.items, view: state.view, view2d: A.v2, cam: A.cam,
+    toggles: togglesNow(),
+    mode: state.mode, archi: { project: R.proj, room: R.room, items: R.items, view2d: R.v2, cam: R.cam, inited: R.inited, camFit: R.camFit, rules: R.rules || [] } };
 }
-function saveFile() { download(new Blob([JSON.stringify(projectData(), null, 1)], { type: 'application/json' }), slug() + '-' + today().replace(/-/g, '') + '.json'); toast('Projet enregistré'); }
+/* un seul mode (fichier .json et cloud) : Menuiserie OU Architecte, jamais les deux */
+function modeData(m) {
+  m = m || state.mode; stashWS();
+  const A = state.ws.atelier, R = state.ws.archi;
+  if (m === 'archi') return { v: 2, kind: 'archi', app: 'menuiserie-3d', project: R.proj, view: state.view, toggles: togglesNow(), mode: 'archi',
+    archi: { project: R.proj, room: R.room, items: R.items, view2d: R.v2, cam: R.cam, inited: R.inited, camFit: R.camFit, rules: R.rules || [] } };
+  return { v: 2, kind: 'atelier', app: 'menuiserie-3d', project: A.proj, room: A.room, items: A.items, view: state.view, view2d: A.v2, cam: A.cam, toggles: togglesNow(), mode: 'atelier' };
+}
+function saveFile() { download(new Blob([JSON.stringify(modeData(), null, 1)], { type: 'application/json' }), slug() + (isArchi() ? '-agencement-' : '-atelier-') + today().replace(/-/g, '') + '.json'); toast(isArchi() ? 'Agencement enregistré' : 'Projet menuiserie enregistré'); }
 function normRoom(r, def) { r = r || {}; return { w: clamp(parseFloat(r.w) || def.w, 50, 3000), d: clamp(parseFloat(r.d) || def.d, 50, 3000), h: clamp(parseFloat(r.h) || def.h, 50, 400) }; }
 function normItems(arr) {
   const out = (Array.isArray(arr) ? arr : []).filter(it => it && LIB[it.type]).map(it => {
@@ -3862,30 +3876,39 @@ function normItems(arr) {
 }
 function applyProject(d) {
   if (!d || typeof d !== 'object') throw new Error('format');
-  state.project = { name: (d.project && d.project.name) || 'Projet', client: (d.project && d.project.client) || '', date: (d.project && d.project.date) || today() };
-  if (d.project && d.project.cloudId) state.project.cloudId = d.project.cloudId;
   endWallTool(true);
-  const A = { room: normRoom(d.room, { w: 400, d: 300, h: 250 }), items: normItems(d.items), sel: null, v2: { ox: 0, oy: 0, zoom: 1 }, cam: d.cam && d.cam.target ? d.cam : null, panelSel: 0, hist: { u: [], r: [] }, fit2: true };
-  const R = newArchWS(), da = d.archi;
-  if (da && typeof da === 'object') {
-    R.room = normRoom(da.room, { w: 500, d: 400, h: 250 }); R.items = normItems(da.items);
-    R.inited = !!da.inited || R.items.length > 0; R.rules = (Array.isArray(da.rules) ? da.rules : []).filter(k => k && RULE_TYPES[k.t] && typeof k.a === 'string'); if (da.cam && da.cam.target) { R.cam = da.cam; R.camFit = true; }
+  const kind = d.kind === 'archi' || d.kind === 'atelier' ? d.kind : null; /* null = ancien format / sauvegarde locale : les deux modes */
+  if (kind) stashWS();
+  const da = d.archi && typeof d.archi === 'object' ? d.archi : null;
+  let A = kind === 'archi' ? state.ws.atelier : null, R = kind === 'atelier' ? state.ws.archi : null;
+  if (!A) A = { room: normRoom(d.room, { w: 400, d: 300, h: 260 }), items: normItems(d.items), sel: null, v2: { ox: 0, oy: 0, zoom: 1 }, cam: d.cam && d.cam.target ? d.cam : null, panelSel: 0, hist: { u: [], r: [] }, fit2: true,
+    proj: mkProj(d.project, 'Projet atelier') };
+  if (!R) {
+    R = newArchWS();
+    if (da) {
+      R.room = normRoom(da.room, { w: 500, d: 400, h: 250 }); R.items = normItems(da.items);
+      R.inited = !!da.inited || R.items.length > 0; R.rules = (Array.isArray(da.rules) ? da.rules : []).filter(k => k && RULE_TYPES[k.t] && typeof k.a === 'string'); if (da.cam && da.cam.target) { R.cam = da.cam; R.camFit = true; }
+      R.proj = mkProj(kind === 'archi' ? d.project : da.project, 'Agencement');
+    }
   }
   const needCam = !A.cam; if (needCam) A.cam = { yaw: 0.72, pitch: 0.42, dist: 900, target: { x: 200, y: 60, z: 150 } };
   state.ws = { atelier: A, archi: R };
-  const m = d.mode === 'archi' && R.inited ? 'archi' : 'atelier';
+  const m = kind ? kind : (d.mode === 'archi' && R.inited ? 'archi' : 'atelier');
   loadWS(m);
-  if (m === 'archi') { syncLinked(); fitOuterWalls(false); }
+  if (m === 'archi') { seedArchi(); syncLinked(); fitOuterWalls(false); }
   if (d.toggles) { const t = d.toggles; state.grid = t.grid !== false; state.snap = t.snap !== false; state.labels = t.labels !== false; state.dims = t.dims !== false; state.shadows = t.shadows !== false; state.edges = t.edges !== false; }
-  if (needCam || (m === 'archi' && !R.camFit)) { fit3(); if (m === 'archi') { R.camFit = true; setCam('iso'); } }
-  updUndo(); syncToggles(); syncModeUI(); updSelBar(); _fit2 = true; draw();
+  if ((needCam && m === 'atelier') || (m === 'archi' && !R.camFit)) { fit3(); if (m === 'archi') { R.camFit = true; setCam('iso'); } }
+  updUndo(); syncToggles(); syncModeUI(); updSelBar(); syncRoom(); _fit2 = true; draw();
 }
 let _as = 0;
 function autosave(silent) { clearTimeout(_as); try { localStorage.setItem(LS_KEY, JSON.stringify(projectData())); } catch (e) { } if (!silent) window.dispatchEvent(new Event('m3d:change')); }
 function autosaveSoon() { clearTimeout(_as); _as = setTimeout(autosave, 500); }
 function newProject() {
-  if (hasAnyItems() && !confirm('Créer un nouveau projet ? Le projet en cours sera remplacé.')) return;
-  applyProject({ project: { name: 'Projet atelier', client: '', date: today() }, room: { w: 400, d: 300, h: 260 }, items: [], mode: 'atelier' }); fit3(); toast('Nouveau projet');
+  const ar = isArchi();
+  if (hasAnyItems() && !confirm(ar ? 'Créer un nouvel agencement ? L’agencement en cours (Architecte) sera remplacé. La Menuiserie n’est pas touchée.' : 'Créer un nouveau projet de menuiserie ? Le projet en cours sera remplacé. L’Architecte n’est pas touché.')) return;
+  if (ar) applyProject({ kind: 'archi', project: { name: 'Agencement', client: '', date: today() }, archi: { room: { w: 500, d: 400, h: 250 }, items: [], inited: false }, mode: 'archi' });
+  else applyProject({ kind: 'atelier', project: { name: 'Projet atelier', client: '', date: today() }, room: { w: 400, d: 300, h: 260 }, items: [], mode: 'atelier' });
+  fit3(); toast(ar ? 'Nouvel agencement' : 'Nouveau projet menuiserie');
 }
 let _t = 0;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(_t); _t = setTimeout(() => t.classList.remove('show'), 1800); }
@@ -4000,10 +4023,11 @@ function init() {
   syncToggles(); syncRoom(); syncModeUI(); updUndo();
   if (state.mode !== 'archi') fit3(); setView('2d');
   window.MenuiserieApp = window.AtelionApp = {
-    snapshot: () => projectData(), restore: d => applyProject(d),
-    getCloudId: () => state.project.cloudId || null,
-    setCloudId: id => { state.project.cloudId = id; autosave(true); },
-    currentName: () => state.project.name || 'Projet', hasProject: () => hasAnyItems(),
+    snapshot: m => modeData(m), restore: d => applyProject(d),
+    mode: () => state.mode,
+    getCloudId: m => { stashWS(); const w = state.ws[m || state.mode]; return (w && w.proj && w.proj.cloudId) || null; },
+    setCloudId: (m, id) => { stashWS(); const w = state.ws[m || state.mode]; if (w && w.proj) { if (id) w.proj.cloudId = id; else delete w.proj.cloudId; } autosave(true); },
+    currentName: m => { stashWS(); const w = state.ws[m || state.mode]; return (w && w.proj && w.proj.name) || 'Projet'; }, hasProject: m => modeHasContent(m || state.mode),
     openModal, closeModal, toast
   };
   window.__atelion = { state, hist, getParts, cutList, pick3, camBasis, proj3, c2, c3, w2s, s2w };
@@ -4096,11 +4120,12 @@ async function bootFirebase() {
     authMod.onAuthStateChanged(FB.auth, u => {
       const was = FB.user;
       FB.user = u;
-      FB.docId = u ? appApi().getCloudId() : null;
       paintButton();
       if (u && !was) {
         appApi().toast('Connecté : ' + (u.email || ''));
-        if (appApi().hasProject && appApi().hasProject()) setTimeout(() => saveCloud(true), 900);
+        /* chaque mode a son propre projet cloud : on crée celui qui a du contenu et n'a pas encore de fichier cloud */
+        const A = appApi();
+        setTimeout(() => ['atelier', 'archi'].forEach(m => { if (A.hasProject && A.hasProject(m) && !A.getCloudId(m)) saveCloud(m === A.mode(), m); }), 900);
       }
       if (!u && was) appApi().toast('Déconnecté du cloud');
       if (FB.modalOpen) renderCloud();
@@ -4147,29 +4172,30 @@ function cleanData(v) {
   return v;
 }
 
-function saveCloud(manual) {
+function saveCloud(manual, mode) {
   if (!FB.user || FB.status !== 'ready') return;
-  const snap = appApi().snapshot();
+  mode = mode || appApi().mode();
+  const snap = appApi().snapshot(mode);
   if (!snap) return;
   FB.saving = true;
   paintButton();
   if (FB.modalOpen) renderCloud();
   const F = FB.F;
   const base = F.collection(FB.db, 'users', FB.user.uid, 'projets');
-  const id = FB.docId || appApi().getCloudId();
+  const id = appApi().getCloudId(mode);
   const ref = id ? F.doc(base, id) : F.doc(base);
   const payload = cleanData(Object.assign({}, snap, {
     name: (snap.project && snap.project.name) || 'Projet',
-    schema: 1
+    kind: mode,
+    schema: 2
   }));
   payload.updatedAt = F.serverTimestamp();
   F.setDoc(ref, payload, { merge: false }).then(() => {
-    FB.docId = ref.id;
-    appApi().setCloudId(ref.id);
+    appApi().setCloudId(mode, ref.id);
     FB.last = Date.now();
     FB.saving = false;
     paintButton();
-    if (manual) appApi().toast('Projet enregistré dans le cloud');
+    if (manual) appApi().toast(mode === 'archi' ? 'Agencement enregistré dans le cloud' : 'Projet menuiserie enregistré dans le cloud');
     if (FB.modalOpen) renderCloud();
   }).catch(e => {
     console.error('[Firebase] sauvegarde refusée :', e);
@@ -4185,7 +4211,7 @@ async function loadList() {
   if (!FB.user || FB.status !== 'ready') return;
   try {
     const F = FB.F;
-    const qref = F.query(F.collection(FB.db, 'users', FB.user.uid, 'projets'), F.orderBy('updatedAt', 'desc'), F.limit(25));
+    const qref = F.query(F.collection(FB.db, 'users', FB.user.uid, 'projets'), F.orderBy('updatedAt', 'desc'), F.limit(60));
     const snap = await F.getDocs(qref);
     FB.list = snap.docs.map(d => ({ id: d.id, data: d.data() }));
     FB.listErr = '';
@@ -4204,8 +4230,7 @@ async function openCloudProject(id) {
     if (!d.exists()) { appApi().toast('Projet introuvable'); return; }
     const data = d.data();
     appApi().restore(data);
-    FB.docId = id;
-    appApi().setCloudId(id);
+    appApi().setCloudId(data.kind === 'archi' ? 'archi' : 'atelier', id);
     appApi().closeModal();
     FB.modalOpen = false;
     appApi().toast('Projet chargé : ' + ((data.project && data.project.name) || ''));
@@ -4219,7 +4244,7 @@ async function deleteCloudProject(id) {
   try {
     const F = FB.F;
     await F.deleteDoc(F.doc(FB.db, 'users', FB.user.uid, 'projets', id));
-    if (FB.docId === id) { FB.docId = null; appApi().setCloudId(''); }
+    ['atelier', 'archi'].forEach(m => { if (appApi().getCloudId(m) === id) appApi().setCloudId(m, ''); });
     await loadList();
   } catch (e) {
     appApi().toast('Suppression impossible : ' + ((e && e.code) || ''));
@@ -4257,24 +4282,35 @@ function bodyHtml() {
 
   const mail = FB.user.email || '';
   const init = esc((mail || '?').slice(0, 1).toUpperCase());
-  let state = 'Aucune sauvegarde cloud pour ce projet';
+  const curM = appApi().mode ? appApi().mode() : 'atelier';
+  const curLbl = curM === 'archi' ? 'l’agencement (Architecte)' : 'le projet de menuiserie';
+  let state = 'Aucune sauvegarde cloud pour ' + curLbl;
   if (FB.saving) state = 'Enregistrement…';
   else if (FB.last) state = 'Dernière sauvegarde à ' + new Date(FB.last).toLocaleTimeString('fr-FR');
-  else if (FB.docId) state = 'Projet lié au cloud — enregistrez pour synchroniser';
+  else if (appApi().getCloudId && appApi().getCloudId(curM)) state = 'Lié au cloud — enregistrez pour synchroniser';
 
-  let rows = '';
-  if (FB.list === null) rows = '<div class="projRow" style="justify-content:center;color:#90867a">Chargement…</div>';
-  else if (FB.listErr) rows = '<div class="projRow" style="justify-content:center;color:#b4462f">Lecture impossible (' + esc(FB.listErr) + ')</div>';
-  else if (!FB.list.length) rows = '<div class="projRow" style="justify-content:center;color:#90867a">Aucun projet dans le cloud pour l’instant.</div>';
-  else rows = FB.list.map(p => {
+  const rowHtml = p => {
     const nm = (p.data.project && p.data.project.name) || p.data.name || 'Sans nom';
     let dt = '';
     try { if (p.data.updatedAt && p.data.updatedAt.toDate) dt = p.data.updatedAt.toDate().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { }
     return '<div class="projRow"><span class="pn">' + esc(nm) + '</span><span class="pd">' + esc(dt) + '</span>' +
       '<button class="btn small" data-open="' + esc(p.id) + '">Ouvrir</button>' +
       '<button class="btn small danger" data-delc="' + esc(p.id) + '">✕</button></div>';
-  }).join('');
-
+  };
+  const empty = t => '<div class="projRow" style="justify-content:center;color:#90867a">' + t + '</div>';
+  let rows = '';
+  if (FB.list === null) rows = empty('Chargement…');
+  else if (FB.listErr) rows = '<div class="projRow" style="justify-content:center;color:#b4462f">Lecture impossible (' + esc(FB.listErr) + ')</div>';
+  else {
+    const grp = (k, title, none) => {
+      const l = FB.list.filter(p => (p.data.kind || 'old') === k);
+      return '<div class="dgroup" style="margin-top:12px">' + title + '</div>' + (l.length ? l.map(rowHtml).join('') : empty(none));
+    };
+    const order = curM === 'archi' ? ['archi', 'atelier'] : ['atelier', 'archi'];
+    const T = { atelier: ['🪚 Menuiserie (meubles)', 'Aucun meuble enregistré.'], archi: ['🏠 Architecte (pièces, agencement)', 'Aucun agencement enregistré.'] };
+    rows = order.map(k => grp(k, T[k][0], T[k][1])).join('');
+    if (FB.list.some(p => !p.data.kind)) rows += grp('old', 'Anciens projets (Menuiserie + Architecte ensemble)', '');
+  }
   return fileWarn +
     '<div class="fbUser"><div class="av">' + init + '</div><div><b>' + esc(mail) + '</b>' +
     '<div class="mail">Synchronisation Firestore active</div></div></div>' +
@@ -4284,7 +4320,6 @@ function bodyHtml() {
     '<button class="btn small" data-fb="list">Mes projets</button>' +
     '<button class="btn small" data-fb="out">Se déconnecter</button>' +
     '</div>' +
-    '<div class="dgroup" style="margin-top:14px">Projets enregistrés</div>' +
     '<div class="projList">' + rows + '</div>';
 }
 
