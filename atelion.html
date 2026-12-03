@@ -242,6 +242,7 @@ body[data-mode="archi"] #status{background:#0b1a26}
 #wallBar input{width:54px;background:var(--bg3);border:1px solid var(--line2);border-radius:6px;padding:3px 5px}
 #wallBar small{color:var(--mut);width:100%;text-align:center}
 body[data-mode="archi"] .ovl .btn.pri{background:var(--acc);color:#04141c;border-color:var(--acc)}
+#selBody select{background:var(--bg3);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;width:100%}
 details.more{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
 details.more summary{cursor:pointer;color:var(--mut);font-size:12px}
 @media (max-width:900px){#modeSeg .ml{display:none}#modeSeg button{padding:5px 9px}}
@@ -2376,7 +2377,7 @@ let TH = TH_ATELIER;
 
 const newArchWS = () => ({
   room: { w: 500, d: 400, h: 250 }, items: [], sel: null, v2: { ox: 0, oy: 0, zoom: 1 },
-  cam: { yaw: 0.72, pitch: 0.55, dist: 900, target: { x: 250, y: 60, z: 200 } }, panelSel: 0, hist: { u: [], r: [] }, fit2: true, inited: false, camFit: false
+  cam: { yaw: 0.72, pitch: 0.55, dist: 900, target: { x: 250, y: 60, z: 200 } }, panelSel: 0, hist: { u: [], r: [] }, fit2: true, inited: false, camFit: false, rules: [], autoVar: 0
 });
 state.mode = 'atelier'; state.ws = { atelier: null, archi: newArchWS() };
 state.tool = null; state.wallMode = 'auto'; state.wallT = 10; state.wallDraft = null; state.wallHover = null;
@@ -2385,11 +2386,11 @@ const finList = () => isArchi() ? FIN_ARCHI : FIN_ATELIER;
 
 /* ---------- bascule des espaces de travail ---------- */
 function stashWS() {
-  state.ws[state.mode] = Object.assign(state.ws[state.mode] || {}, { room: state.room, items: state.items, sel: state.sel, v2: state.v2, cam: state.cam, panelSel: state.panelSel, hist: { u: hist.u, r: hist.r }, fit2: _fit2 });
+  state.ws[state.mode] = Object.assign(state.ws[state.mode] || {}, { room: state.room, items: state.items, sel: state.sel, v2: state.v2, cam: state.cam, panelSel: state.panelSel, hist: { u: hist.u, r: hist.r }, fit2: _fit2, rules: state.rules || [], autoVar: state.autoVar || 0 });
 }
 function loadWS(m) {
   const w = state.ws[m];
-  state.mode = m; state.room = w.room; state.items = w.items; state.sel = w.sel; state.v2 = w.v2; state.cam = w.cam; state.panelSel = w.panelSel || 0;
+  state.mode = m; state.room = w.room; state.items = w.items; state.sel = w.sel; state.v2 = w.v2; state.cam = w.cam; state.panelSel = w.panelSel || 0; state.rules = w.rules || []; state.autoVar = w.autoVar || 0;
   hist.u = w.hist.u; hist.r = w.hist.r; _fit2 = true; lastCk.tag = null;
   document.body.dataset.mode = m; TH = m === 'archi' ? TH_ARCHI : TH_ATELIER;
   partsCache.clear(); geomDirty = true; WALL_SIG = '';
@@ -2896,6 +2897,7 @@ function scoreWall(W, it, t, cand, def) {
     for (const q of W.items) { if ((q.it.z || 0) + q.it.h > (t.z || 0) + 1) continue; if (obbHit({ ...o, hw: o.hw, hd: o.hd }, { ...q.o, z0: 0, z1: 999 })) { s += 25 + (angDist(q.it.rot, t.rot) < 1 ? 5 : 0); break; }
     }
   }
+  s += ruleScore(W, it, t) + jit();
   if (def.sofa) for (const tv of W.items) {
     const td = LIB[tv.it.type] || {}; if (td.role !== 'tv') continue;
     const vx = tv.it.x - t.x, vy = tv.it.y - t.y, dist = Math.hypot(vx, vy) || 1, f = frontOf(t), ft = frontOf(tv.it);
@@ -2943,13 +2945,13 @@ function placeFreeRole(W, it, def) {
   }
   const align = r.w >= r.d ? 0 : 90, rots = it.w >= it.d ? [align, align + 90] : [align + 90, align];
   const ctr = { x: r.w / 2, y: r.d / 2 };
-  for (const grow of [60, 40, 22, 8, 0]) {
+  for (const grow of (state.rules || []).some(r => (r.t === 'near') && (r.a === it.id || r.b === it.id)) ? [22, 8, 0] : [60, 40, 22, 8, 0]) {
     let best = null;
     for (const rot of rots) {
       t.rot = rot;
       for (let x = 10; x <= r.w - 10; x += 20) for (let y = 10; y <= r.d - 10; y += 20) {
         t.x = x; t.y = y; if (!fitsW(W, t, grow, null)) continue;
-        let s = -Math.hypot(x - ctr.x, y - ctr.y) / 12 - (rot === rots[0] ? 0 : 3);
+        let s = -Math.hypot(x - ctr.x, y - ctr.y) / 12 - (rot === rots[0] ? 0 : 3) + ruleScore(W, it, t) + jit() * 0.6;
         if (def.grp) {
           let near = 1e9;
           for (const q of W.items) { if ((LIB[q.it.type] || {}).grp !== def.grp) continue; const ff = frontOf(q.it), fp = { x: q.it.x + ff.x * (q.it.d / 2 + 110), y: q.it.y + ff.y * (q.it.d / 2 + 110) }; near = Math.min(near, Math.hypot(x - fp.x, y - fp.y)); }
@@ -3032,8 +3034,52 @@ const PRIO = it => {
   const area = it.w * it.d;
   return stage * 1e6 - area - (d.bed ? 5e5 : 0) - (d.sofa ? 3e5 : 0);
 };
-function autoLayout(only) {
+/* ---------- règles personnalisées + variantes ---------- */
+let AUTO_RND = null, AUTO_AMP = 0;
+const jit = () => AUTO_RND ? (AUTO_RND() - 0.5) * 2 * AUTO_AMP : 0;
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const RULE_TYPES = { near: 'à côté de', far: 'loin de', face: 'face à', wall: 'contre le mur' };
+const RULE_WALLS = { N: 'nord (haut)', S: 'sud (bas)', W: 'ouest (gauche)', E: 'est (droite)' };
+const boxGap = (a, b) => { const A = obbAABB(a), B = obbAABB(b); return Math.hypot(Math.max(0, A.x0 - B.x1, B.x0 - A.x1), Math.max(0, A.y0 - B.y1, B.y0 - A.y1)); };
+function ruleScore(W, it, t) {
+  let s = 0; const rules = state.rules || []; if (!rules.length) return 0;
+  const o = bodyOBB(t), r = W.room, A = obbAABB(o);
+  for (const k of rules) {
+    if (k.a !== it.id && k.b !== it.id) continue;
+    if (k.t === 'wall') { if (k.a !== it.id) continue; const d = { N: A.y0, S: r.d - A.y1, W: A.x0, E: r.w - A.x1 }[k.wall]; s += d <= 3 ? 90 : -Math.min(60, d / 4); continue; }
+    const oid = k.a === it.id ? k.b : k.a, q = W.items.find(x => x.it.id === oid); if (!q) continue;
+    const gap = boxGap(o, q.o);
+    if (k.t === 'near') s += gap <= 12 ? 90 : 90 * Math.max(0, 1 - gap / 220) - 25;
+    else if (k.t === 'far') s -= gap < 160 ? 90 * (1 - gap / 160) : 0;
+    else if (k.t === 'face') { const f = frontOf(t), vx = q.it.x - t.x, vy = q.it.y - t.y, dd = Math.hypot(vx, vy) || 1; if (k.a === it.id) s += 70 * (f.x * vx + f.y * vy) / dd; else { const f2 = frontOf(q.it); s += 70 * (f2.x * -vx + f2.y * -vy) / dd; } }
+  }
+  return s;
+}
+function checkRules() {
+  const out = [], r = state.room;
+  for (const k of (state.rules || [])) {
+    const a = state.items.find(x => x.id === k.a), b = k.b && state.items.find(x => x.id === k.b);
+    if (!a || (k.t !== 'wall' && !b)) continue;
+    let ok = true;
+    if (k.t === 'wall') { const A = obbAABB(bodyOBB(a)); ok = { N: A.y0, S: r.d - A.y1, W: A.x0, E: r.w - A.x1 }[k.wall] <= 6; }
+    else if (k.t === 'near') ok = boxGap(bodyOBB(a), bodyOBB(b)) <= 40;
+    else if (k.t === 'far') ok = boxGap(bodyOBB(a), bodyOBB(b)) >= 150;
+    else { const f = frontOf(a), vx = b.x - a.x, vy = b.y - a.y, dd = Math.hypot(vx, vy) || 1; ok = (f.x * vx + f.y * vy) / dd > 0.6; }
+    if (!ok) out.push(k);
+  }
+  return out;
+}
+function ruleText(k) {
+  const nm = id => { const i = state.items.find(x => x.id === id); return i ? i.name : '(supprimé)'; };
+  return k.t === 'wall' ? nm(k.a) + ' contre le mur ' + RULE_WALLS[k.wall] : nm(k.a) + ' ' + RULE_TYPES[k.t] + ' ' + nm(k.b);
+}
+function autoLayoutNext(dir) {
+  const v = Math.max(1, (state.autoVar || 0) + (dir || 1)); state.autoVar = v;
+  autoLayout(null, v);
+}
+function autoLayout(only, variant) {
   const all = state.items;
+  const vr = variant || 0; AUTO_RND = vr > 1 ? mulberry(vr * 7919 + 13) : null; AUTO_AMP = Math.min(34, 8 + 5 * vr);
   const mov = only ? only : all.filter(it => !isWall(it) && !isOpening(it) && !it.locked && it.visible !== false);
   if (!mov.length) { toast('Aucun meuble à placer'); return; }
   ck();
@@ -3060,8 +3106,10 @@ function autoLayout(only) {
       invalidateParts(it.id); addPlaced(W, it); ok++;
     } else failed.push(it.name);
   }
+  AUTO_RND = null;
+  const bad = checkRules();
   changed(); refreshSel();
-  toast(failed.length ? ok + ' placé(s) · ' + failed.length + ' sans place : ' + failed.slice(0, 2).join(', ') + (failed.length > 2 ? '…' : '') : ok + ' meuble(s) placé(s) automatiquement');
+  toast((failed.length ? ok + ' placé(s) · ' + failed.length + ' sans place : ' + failed.slice(0, 2).join(', ') + (failed.length > 2 ? '…' : '') : ok + ' meuble(s) placé(s)') + (vr ? ' · variante ' + vr : '') + (bad.length ? ' · ' + bad.length + ' règle(s) non respectée(s)' : (state.rules && state.rules.length ? ' · règles OK' : '')));
 }
 /* flags de comportement (sofa / table) */
 ['canape', 'canape2', 'canapeAngle'].forEach(id => { LIB[id].sofa = true; });
@@ -3080,7 +3128,7 @@ function bindArch() {
   $('#tWall').onclick = () => state.tool === 'wall' ? endWallTool() : startWallTool();
   $('#wEnd').onclick = () => endWallTool();
   $('#wT').addEventListener('input', e => { const v = parseN(e.target.value); if (isFinite(v) && v >= 2 && v <= 60) state.wallT = v; });
-  $('#tAuto').onclick = () => autoLayout();
+  $('#tAuto').onclick = () => autoLayoutNext(1);
   $('#tWalls').onclick = () => { state.wallMode = { auto: 'full', full: 'low', low: 'auto' }[state.wallMode]; $('#tWalls').textContent = 'Murs : ' + ({ auto: 'auto', full: 'pleins', low: 'bas' })[state.wallMode]; WALL_SIG = '~'; geomDirty = true; draw(); };
   $('#wallBar').addEventListener('pointerdown', e => e.stopPropagation());
 }
@@ -3249,13 +3297,36 @@ const pnField = (label, k, v, step) =>
   '<div class="fld"><span>' + esc(label) + '</span><div class="uw"><input type="number" data-pn="' + k + '" step="' + (step || 0.5) + '" value="' + numDot(v) + '"><i>cm</i></div></div>';
 const parseN = s => parseFloat(String(s).replace(',', '.'));
 
+function rulesHtml() {
+  const its = state.items.filter(i => !isWall(i) && !isOpening(i)), rules = state.rules || [];
+  const opt = (arr, sel) => arr.map(i => '<option value="' + i.id + '"' + (i.id === sel ? ' selected' : '') + '>' + esc(i.name) + '</option>').join('');
+  const list = rules.length ? rules.map((k, n) => '<div class="rule" style="display:flex;gap:6px;align-items:center;font-size:12px;margin:3px 0"><span style="flex:1">' + esc(ruleText(k)) + '</span><button class="btn sm" data-rdel="' + n + '" title="Supprimer la règle">✕</button></div>').join('') : '<div style="font-size:12px;color:var(--dim)">Aucune règle.</div>';
+  return '<div class="sect" style="margin-top:12px;font-weight:600;font-size:12px;color:var(--dim)">📐 RÈGLES DE PLACEMENT</div>' + list +
+    '<div style="display:flex;flex-direction:column;gap:5px;margin-top:6px"><select id="rA">' + opt(its) + '</select><select id="rT">' + Object.keys(RULE_TYPES).map(t => '<option value="' + t + '">' + RULE_TYPES[t] + '</option>').join('') + '</select>' +
+    '<select id="rB">' + opt(its) + '</select><select id="rW" style="display:none">' + Object.keys(RULE_WALLS).map(w => '<option value="' + w + '">' + RULE_WALLS[w] + '</option>').join('') + '</select><button class="btn sm" id="rAdd">＋ Ajouter la règle</button></div>';
+}
+function bindRules() {
+  const lbl = $('#varLbl'); if (lbl) lbl.textContent = state.autoVar ? 'Variante ' + state.autoVar : 'Aucune variante';
+  $('#bAutoAll').onclick = () => autoLayoutNext(1);
+  $('#bVarNext').onclick = () => autoLayoutNext(1);
+  $('#bVarPrev').onclick = () => autoLayoutNext(-1);
+  $('#bVar1').onclick = () => { state.autoVar = 1; autoLayout(null, 1); };
+  const rT = $('#rT'), sync = () => { const w = rT.value === 'wall'; $('#rB').style.display = w ? 'none' : ''; $('#rW').style.display = w ? '' : 'none'; }; rT.onchange = sync; sync();
+  $('#rAdd').onclick = () => {
+    const t = rT.value, a = $('#rA').value, b = $('#rB').value;
+    if (!a) { toast('Ajoute d’abord des meubles'); return; }
+    if (t !== 'wall' && (!b || a === b)) { toast('Choisis deux meubles différents'); return; }
+    ck(); state.rules = state.rules || []; state.rules.push(t === 'wall' ? { t, a, wall: $('#rW').value } : { t, a, b }); state.autoVar = 0; autosave(); renderSel(); toast('Règle ajoutée — clique sur « Placer »');
+  };
+  $$('[data-rdel]').forEach(bn => bn.onclick = () => { ck(); state.rules.splice(+bn.dataset.rdel, 1); state.autoVar = 0; autosave(); renderSel(); });
+}
 function renderSel() {
   const body = $('#selBody'), it = curItem(), ar = isArchi();
   if (!it) {
     body.innerHTML = ar
-      ? '<p class="empty">Clique un meuble, un mur ou une porte sur le plan ou dans la 3D, ou ajoute un élément depuis la bibliothèque.</p><div class="row"><button class="btn sm pri" id="bAutoAll">✨ Placer tout automatiquement</button></div><div class="info">Range les meubles non verrouillés contre les murs, garde les passages libres et regroupe cuisine, salon, chambre, salle de bain. Annulable (Ctrl+Z).</div>'
+      ? '<p class="empty">Clique un meuble, un mur ou une porte sur le plan ou dans la 3D, ou ajoute un élément depuis la bibliothèque.</p><div class="row"><button class="btn sm pri" id="bAutoAll">✨ Placer tout automatiquement</button></div><div class="info">Chaque clic propose une <b>autre disposition</b> (la 1re est la meilleure). Range les meubles non verrouillés, garde les passages libres et respecte tes règles. Annulable (Ctrl+Z).</div><div class="row" style="gap:6px;align-items:center"><button class="btn sm" id="bVarPrev" title="Variante précédente">◀</button><span id="varLbl" style="font-size:12px;color:var(--dim)"></span><button class="btn sm" id="bVarNext" title="Variante suivante">▶</button><button class="btn sm" id="bVar1" title="Revenir à la meilleure disposition">Meilleure</button></div>' + rulesHtml()
       : '<p class="empty">Clique un meuble sur le plan ou dans la 3D, ou ajoute une forme depuis la bibliothèque.</p>';
-    const aa = $('#bAutoAll'); if (aa) aa.onclick = () => autoLayout();
+    if (ar) bindRules();
     return;
   }
   const def = LIB[it.type], p = it.params || {}, custom = isCustom(it), wall = isWall(it), opening = isOpening(it);
@@ -3569,7 +3640,7 @@ function projectData() {
   const A = state.ws.atelier, R = state.ws.archi;
   return { v: 1, app: 'menuiserie-3d', project: state.project, room: A.room, items: A.items, view: state.view, view2d: A.v2, cam: A.cam,
     toggles: { grid: state.grid, snap: state.snap, labels: state.labels, dims: state.dims, shadows: state.shadows, edges: state.edges },
-    mode: state.mode, archi: { room: R.room, items: R.items, view2d: R.v2, cam: R.cam, inited: R.inited, camFit: R.camFit } };
+    mode: state.mode, archi: { room: R.room, items: R.items, view2d: R.v2, cam: R.cam, inited: R.inited, camFit: R.camFit, rules: R.rules || [] } };
 }
 function saveFile() { download(new Blob([JSON.stringify(projectData(), null, 1)], { type: 'application/json' }), slug() + '-' + today().replace(/-/g, '') + '.json'); toast('Projet enregistré'); }
 function normRoom(r, def) { r = r || {}; return { w: clamp(parseFloat(r.w) || def.w, 50, 3000), d: clamp(parseFloat(r.d) || def.d, 50, 3000), h: clamp(parseFloat(r.h) || def.h, 50, 400) }; }
@@ -3593,7 +3664,7 @@ function applyProject(d) {
   const R = newArchWS(), da = d.archi;
   if (da && typeof da === 'object') {
     R.room = normRoom(da.room, { w: 500, d: 400, h: 250 }); R.items = normItems(da.items);
-    R.inited = !!da.inited || R.items.length > 0; if (da.cam && da.cam.target) { R.cam = da.cam; R.camFit = true; }
+    R.inited = !!da.inited || R.items.length > 0; R.rules = (Array.isArray(da.rules) ? da.rules : []).filter(k => k && RULE_TYPES[k.t] && typeof k.a === 'string'); if (da.cam && da.cam.target) { R.cam = da.cam; R.camFit = true; }
   }
   const needCam = !A.cam; if (needCam) A.cam = { yaw: 0.72, pitch: 0.42, dist: 900, target: { x: 200, y: 60, z: 150 } };
   state.ws = { atelier: A, archi: R };
@@ -3688,7 +3759,7 @@ function bindUI() {
     if (k === 'f') { state.view === '3d' ? fit3() : fit2(); return; }
     if (k === 'p') { $('#tGrab').click(); return; }
     if (k === 'm' && !mod) { setMode(isArchi() ? 'atelier' : 'archi'); return; }
-    if (k === 'a' && !mod && isArchi()) { autoLayout(); return; }
+    if (k === 'a' && !mod && isArchi()) { autoLayoutNext(1); return; }
     if (k === 'w' && !mod && isArchi()) { state.tool === 'wall' ? endWallTool() : startWallTool(); return; }
     if (k === '1' || k === '2') setView('2d'); if (k === '3') setView('3d'); if (k === '4') setView('both');
     if (it && e.key.startsWith('Arrow')) {

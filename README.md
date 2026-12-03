@@ -99,3 +99,4 @@ Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa pro
 - **Distances aux murs en direct** : en sélectionnant un objet, distances gauche / droite / haut / bas affichées sur le plan 2D, en flèches roses en 3D et dans le panneau, mises à jour pendant le déplacement.
 - **3D** : les murs gênants sont masqués ou coupés selon la caméra (bouton « Murs »).
 - Les projets `.json` existants restent compatibles (la partie Architecte est stockée à part).
+- **Règles de placement** (panneau de droite, rien de sélectionné) : « A à côté de B », « A loin de B », « A face à B », « A contre le mur nord/sud/est/ouest ». Chaque clic sur « Placer » propose une **autre variante** (1 = la meilleure ; ◀ ▶ pour naviguer), en respectant les règles ; le message indique si une règle n'a pas pu être respectée. Les règles sont sauvegardées avec le projet.
