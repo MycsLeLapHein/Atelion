@@ -111,6 +111,7 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;dis
 .kv{display:flex;justify-content:space-between;padding:3px 0;color:var(--mut)}
 .kv b{color:var(--txt);font-weight:600}
 .kv.t{border-top:1px solid var(--line);margin-top:4px;padding-top:7px}
+.outL{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.outChip{background:#4a3814;border:1px solid #8a6a2c;color:#ffd79a;border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer}.outChip:hover{background:#5d4719}
 .warn{margin-top:8px;color:#f0b35c;background:#35290f;border-radius:7px;padding:6px 8px}
 
 .selhead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
@@ -2951,23 +2952,23 @@ function freeSpotFor(it) {
 
 /* ---------- totaux, liste ---------- */
 function archiStats() {
-  const r = state.room; let foot = 0, nf = 0, wl = 0, out = 0;
+  const r = state.room; let foot = 0, nf = 0, wl = 0, out = 0; const outL = [];
   for (const it of state.items) {
     if (it.visible === false) continue;
     if (isWall(it)) { wl += it.w - it.d; continue; }
     if (isOpening(it)) continue;
     nf++; const def = LIB[it.type] || {};
     if (def.role !== 'rug' && (it.z || 0) < 30) foot += it.w * it.d / 1e4;
-    const a = itemAABB(it); if (a.x0 < -0.5 || a.z0 < -0.5 || a.x1 > r.w + 0.5 || a.z1 > r.d + 0.5) out++;
+    const a = itemAABB(it); if (a.x0 < -0.5 || a.z0 < -0.5 || a.x1 > r.w + 0.5 || a.z1 > r.d + 0.5) { out++; outL.push(it); }
   }
-  return { area: r.w * r.d / 1e4, foot, nf, wallLen: wl, out, free: Math.max(0, r.w * r.d / 1e4 - foot) };
+  return { area: r.w * r.d / 1e4, foot, nf, wallLen: wl, out, outL, free: Math.max(0, r.w * r.d / 1e4 - foot) };
 }
 function renderTotalsArchi() {
   const s = archiStats(), pct = s.area > 0 ? clamp(s.foot / s.area * 100, 0, 999) : 0;
   const nOp = state.items.filter(i => isOpening(i)).length;
   $('#totals').innerHTML = '<div class="kv"><span>Surface de la pièce</span><b>' + s.area.toFixed(2) + ' m²</b></div><div class="kv"><span>Meubles</span><b>' + s.nf + '</b></div><div class="kv"><span>Emprise au sol</span><b>' + s.foot.toFixed(2) + ' m²</b></div>' +
     '<div class="kv"><span>Espace libre</span><b>' + s.free.toFixed(2) + ' m² (' + (100 - Math.min(100, pct)).toFixed(0) + ' %)</b></div><div class="kv"><span>Murs (linéaire)</span><b>' + (s.wallLen / 100).toFixed(1) + ' m</b></div><div class="kv t"><span>Portes &amp; fenêtres</span><b>' + nOp + '</b></div>' +
-    (s.out ? '<div class="warn">⚠ ' + s.out + ' meuble(s) sortent de la pièce.</div>' : '');
+    (s.out ? '<div class="warn">⚠ ' + s.out + (s.out > 1 ? ' meubles sortent' : ' meuble sort') + ' de la pièce :<div class="outL">' + s.outL.map(i => '<button type="button" class="outChip" data-outsel="' + i.id + '">' + esc(i.name || (LIB[i.type] || {}).label || 'Meuble') + '</button>').join('') + '</div></div>' : '');
 }
 function archiRows() {
   const g = new Map();
@@ -3315,6 +3316,7 @@ LIB.meubleTV.center = true; LIB.canape.center = true; LIB.canape2.center = true;
 
 /* ---------- liaisons interface ---------- */
 function bindArch() {
+  $('#totals').addEventListener('click', e => { const b = e.target.closest('[data-outsel]'); if (b) { select(b.dataset.outsel); } });
   $$('#modeSeg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
   $('#mMode').onclick = () => setMode(isArchi() ? 'atelier' : 'archi');
   $('#tWall').onclick = () => state.tool === 'wall' ? endWallTool() : startWallTool();
