@@ -104,3 +104,7 @@ Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa pro
 ## Modèles 3D — mode Architecte
 
 Les meubles de l'Architecte utilisent un pack de modèles 3D CC0 (style low-poly arrondi, couleurs unies), chargés à la demande depuis le dossier `models/` (fichiers .glb, mis en cache par le service worker). Chaque meuble démarre à sa taille réelle ; le modèle est mis à l'échelle largeur × hauteur × profondeur. Catégorie « Chauffage » : cheminée, poêle à bois, poêle à granulés, radiateur. Les murs, portes, fenêtres et baies restent générés par l'appli. Le mode Menuiserie n'est pas modifié : en Architecte, les formes de l'atelier (table, chaise, placard…) sont remplacées dans la bibliothèque par leur version modèle 3D.
+
+## Projets séparés : Menuiserie / Architecte
+
+Chaque mode a son propre projet : son nom, sa sauvegarde dans le navigateur, son fichier `.json` et son document cloud (`kind: atelier` ou `archi`). Le bouton « Nouveau » ne remet à zéro que le mode actif. La fenêtre cloud liste les projets en deux groupes ; les anciens projets (les deux modes ensemble) apparaissent dans « Anciens projets » et se rouvrent comme avant.
