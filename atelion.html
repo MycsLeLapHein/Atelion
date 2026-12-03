@@ -3182,11 +3182,11 @@ function thumbParts(cv, parts, w, h, d, hex) {
   const dpr = 2; cv.width = 84 * dpr; cv.height = 58 * dpr;
   const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
   const k = Math.min(70 / (w + d * 0.45), 46 / (h + d * 0.3)) * 0.98, ox = 8 + d * 0.45 * k * 0.5, oy = 52;
-  const px = (x, y, z) => [ox + (x + w / 2) * k + z * 0.45 * k * 0.8 + d * 0.0, oy - y * k - (z + d / 2) * 0.3 * k];
-  const sorted = parts.slice().sort((a, b) => ((a.z0 != null ? a.z0 : a.cz) - (b.z0 != null ? b.z0 : b.cz)) * -1);
+  const px = (x, y, z0) => { const z = -z0; return [ox + (x + w / 2) * k + z * 0.45 * k * 0.8, oy - y * k - (z + d / 2) * 0.3 * k]; };
+  const sorted = parts.slice().sort((a, b) => ((a.z0 != null ? a.z0 : a.cz) - (b.z0 != null ? b.z0 : b.cz)));
   for (const p of sorted) {
     if (p.k !== 'b') { const c = px(p.cx, p.y1, p.cz); ctx.fillStyle = shade(hex, p.m || 1); ctx.beginPath(); ctx.ellipse(c[0], c[1], p.r * k, p.r * k * 0.4, 0, 0, 7); ctx.fill(); const b = px(p.cx, p.y0, p.cz); ctx.fillRect(c[0] - p.r * k, c[1], p.r * k * 2, b[1] - c[1]); continue; }
-    const f = [[p.x0, p.y0, p.z0], [p.x1, p.y0, p.z0], [p.x1, p.y1, p.z0], [p.x0, p.y1, p.z0]].map(q => px(...q));
+    const f = [[p.x0, p.y0, p.z1], [p.x1, p.y0, p.z1], [p.x1, p.y1, p.z1], [p.x0, p.y1, p.z1]].map(q => px(...q));
     const t = [[p.x0, p.y1, p.z0], [p.x1, p.y1, p.z0], [p.x1, p.y1, p.z1], [p.x0, p.y1, p.z1]].map(q => px(...q));
     const s = [[p.x1, p.y0, p.z0], [p.x1, p.y0, p.z1], [p.x1, p.y1, p.z1], [p.x1, p.y1, p.z0]].map(q => px(...q));
     const poly = (pts, col) => { ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .6; ctx.stroke(); };
