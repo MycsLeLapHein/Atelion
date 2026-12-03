@@ -1793,7 +1793,7 @@ function draw2D(ctx, W, H, ex) {
   }
   /* sélection : cotes + poignées */
   const sel = curItem();
-  if (sel && !ex && sel.visible !== false) { if (state.dims) drawDims(ctx, sel); drawRoomDist(ctx, sel); drawHandles(ctx, sel); }
+  if (sel && !ex && sel.visible !== false) { if (state.dims) drawDims(ctx, sel); if (isArchi()) drawRoomDist(ctx, sel); drawHandles(ctx, sel); }
   ctx.restore();
 
   /* règles */
@@ -2539,7 +2539,7 @@ function drawOverlay3() {
   const pr = prep(o3); if (!pr) return;
   const { ctx, W, H } = pr; ctx.clearRect(0, 0, W, H);
   const it = curItem();
-  if (it && it.visible !== false && !isWall(it)) drawRoomDist3(ctx, W, H, it);
+  if (isArchi() && it && it.visible !== false && !isWall(it)) drawRoomDist3(ctx, W, H, it);
   if (isArchi() || !it || !isCustom(it) || it.visible === false || drag3 && drag3.mode === 'orbit') return;
   const pn = it.params.panels[state.panelSel]; if (!pn) return;
   const b = panelBox(pn); if (!b) return;
@@ -3574,7 +3574,7 @@ function renderSel() {
   }).join('');
   const cdField = (lab, k) => '<div class="fld"><span>' + lab + '</span><div class="uw"><input type="number" data-cd="' + k + '" step="0.1" min="2" value="' + numDot(it[k]) + '"><i>cm</i></div></div>';
   const zLab = opening ? 'Allège (bas)' : 'Élévation';
-  const posHtml = '<div class="g3" style="margin-top:6px">' + fieldHtml('Position X', 'x', it.x) + fieldHtml('Position Y', 'y', it.y) + fieldHtml(zLab, 'z', it.z || 0) + '</div><div class="g2" style="margin-top:6px">' + fieldHtml('Rotation', 'rot', it.rot, 1, '°') + '</div>' + (isWall(it) ? '' : '<div id="distInfo" style="margin-top:8px;font-size:12px;color:var(--dim)">' + distHtml(it) + '</div>');
+  const posHtml = '<div class="g3" style="margin-top:6px">' + fieldHtml('Position X', 'x', it.x) + fieldHtml('Position Y', 'y', it.y) + fieldHtml(zLab, 'z', it.z || 0) + '</div><div class="g2" style="margin-top:6px">' + fieldHtml('Rotation', 'rot', it.rot, 1, '°') + '</div>' + (isWall(it) || !isArchi() ? '' : '<div id="distInfo" style="margin-top:8px;font-size:12px;color:var(--dim)">' + distHtml(it) + '</div>');
   const dims = custom
     ? '<div class="g3" style="margin-top:2px">' + cdField('Largeur', 'w') + cdField('Profondeur', 'd') + cdField('Hauteur', 'h') + '</div><div class="info">Tape une cote (Entrée) : ' + (ar ? 'le meuble entier s’adapte automatiquement.' : 'tous les panneaux s’adaptent et gardent leur épaisseur. Tu peux aussi étirer par les poignées du plan.') + '</div>' + posHtml
     : '<div class="g3">' + fieldHtml((def.labels && def.labels.w) || 'Largeur', 'w', it.w) + fieldHtml((def.labels && def.labels.d) || 'Profondeur', 'd', it.d) + fieldHtml((def.labels && def.labels.h) || 'Hauteur', 'h', it.h) + '</div>' + posHtml;
