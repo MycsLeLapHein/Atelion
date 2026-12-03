@@ -76,7 +76,7 @@ sw.js                 service worker (hors ligne, cache)
 icon-192.png          icônes de l'application
 icon-512.png
 icon-maskable-512.png
-models/               64 modèles 3D CC0 (.glb) du mode Architecte, chargés à la demande
+models/               61 modèles 3D CC0 (.glb, pack v3) du mode Architecte, chargés à la demande
 firebase.json         configuration Hosting
 firestore.rules       règles de sécurité Firestore
 README-firebase.md    mise en place de la connexion Google + cloud
@@ -113,7 +113,7 @@ Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa pro
 
 ## Modèles 3D — mode Architecte
 
-Les meubles de l'Architecte utilisent le pack de modèles 3D CC0 « atelion_assets v3 » (style low-poly arrondi ; géométrie compressée, lue directement par l'appli), chargés à la demande depuis le dossier `models/` (fichiers .glb, mis en cache par le service worker). Chaque meuble démarre à sa taille réelle ; le modèle est mis à l'échelle largeur × hauteur × profondeur. Catégorie « Chauffage » : cheminée, poêle à bois, poêle à granulés, radiateur. Les murs, portes, fenêtres et baies restent générés par l'appli. Le rendu 3D est harmonisé entre les deux modes (contours discrets, mêmes teintes de bois). Les formes paramétriques de la Menuiserie restent construites panneau par panneau : en Architecte, les formes de l'atelier (table, chaise, placard…) sont remplacées dans la bibliothèque par leur version modèle 3D.
+Les meubles de l'Architecte utilisent le pack de modèles 3D CC0 « atelion_assets v3 » (style low-poly arrondi ; géométrie compressée, lue directement par l'appli), chargés à la demande depuis le dossier `models/` (fichiers .glb, mis en cache par le service worker). Chaque meuble démarre à sa taille réelle ; le modèle est mis à l'échelle largeur × hauteur × profondeur. Catégorie « Chauffage » : cheminée, poêle à bois, poêle à granulés, radiateur. Les murs, portes, fenêtres et baies restent générés par l'appli. Le rendu 3D est harmonisé entre les deux modes (contours discrets). Les formes paramétriques de la Menuiserie restent construites panneau par panneau : en Architecte, les formes de l'atelier (table, chaise, placard…) sont remplacées dans la bibliothèque par leur version modèle 3D.
 
 ## Projets séparés : Menuiserie / Architecte
 
