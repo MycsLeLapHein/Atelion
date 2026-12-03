@@ -3413,7 +3413,7 @@ function rulesHtml() {
   const list = rules.length ? rules.map((k, n) => '<div class="rule" style="display:flex;gap:6px;align-items:center;font-size:12px;margin:3px 0"><span style="flex:1">' + esc(ruleText(k)) + '</span><button class="btn sm" data-rdel="' + n + '" title="Supprimer la règle">✕</button></div>').join('') : '<div style="font-size:12px;color:var(--dim)">Aucune règle.</div>';
   return '<div class="sect" style="margin-top:12px;font-weight:600;font-size:12px;color:var(--dim)">📐 RÈGLES DE PLACEMENT</div>' + list +
     '<div style="display:flex;flex-direction:column;gap:5px;margin-top:6px"><select id="rA">' + opt(its) + '</select><select id="rT">' + Object.keys(RULE_TYPES).map(t => '<option value="' + t + '">' + RULE_TYPES[t] + '</option>').join('') + '</select>' +
-    '<select id="rB">' + opt(its) + '</select><select id="rW" style="display:none">' + Object.keys(RULE_WALLS).map(w => '<option value="' + w + '">' + RULE_WALLS[w] + '</option>').join('') + '</select><button class="btn sm" id="rAdd">＋ Ajouter la règle</button></div>';
+    '<select id="rB">' + opt(its) + '</select><select id="rWall" style="display:none">' + Object.keys(RULE_WALLS).map(w => '<option value="' + w + '">' + RULE_WALLS[w] + '</option>').join('') + '</select><button class="btn sm" id="rAdd">＋ Ajouter la règle</button></div>';
 }
 function bindRules() {
   const lbl = $('#varLbl'); if (lbl) lbl.textContent = state.autoVar ? 'Variante ' + state.autoVar : 'Aucune variante';
@@ -3421,12 +3421,12 @@ function bindRules() {
   $('#bVarNext').onclick = () => autoLayoutNext(1);
   $('#bVarPrev').onclick = () => autoLayoutNext(-1);
   $('#bVar1').onclick = () => { state.autoVar = 1; autoLayout(null, 1); };
-  const rT = $('#rT'), sync = () => { const w = rT.value === 'wall'; $('#rB').style.display = w ? 'none' : ''; $('#rW').style.display = w ? '' : 'none'; }; rT.onchange = sync; sync();
+  const rT = $('#rT'), sync = () => { const w = rT.value === 'wall'; $('#rB').style.display = w ? 'none' : ''; $('#rWall').style.display = w ? '' : 'none'; }; rT.onchange = sync; sync();
   $('#rAdd').onclick = () => {
     const t = rT.value, a = $('#rA').value, b = $('#rB').value;
     if (!a) { toast('Ajoute d’abord des meubles'); return; }
     if (t !== 'wall' && (!b || a === b)) { toast('Choisis deux meubles différents'); return; }
-    ck(); state.rules = state.rules || []; state.rules.push(t === 'wall' ? { t, a, wall: $('#rW').value } : { t, a, b }); state.autoVar = 0; autosave(); renderSel(); toast('Règle ajoutée — clique sur « Placer »');
+    ck(); state.rules = state.rules || []; state.rules.push(t === 'wall' ? { t, a, wall: $('#rWall').value } : { t, a, b }); state.autoVar = 0; autosave(); renderSel(); toast('Règle ajoutée — clique sur « Placer »');
   };
   $$('[data-rdel]').forEach(bn => bn.onclick = () => { ck(); state.rules.splice(+bn.dataset.rdel, 1); state.autoVar = 0; autosave(); renderSel(); });
 }
@@ -3914,6 +3914,14 @@ function init() {
   window.__atelion = { state, hist, getParts, cutList, pick3, camBasis, proj3, c2, c3, w2s, s2w };
 }
 init();
+
+/* champs de formulaire sans id/name (avertissement Chrome « autofill ») : on leur donne un name unique */
+(() => {
+  let n = 0;
+  const fix = root => (root.querySelectorAll ? root : document).querySelectorAll('input,select,textarea').forEach(e => { if (!e.id && !e.name) e.name = 'f' + (++n); });
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(x => { if (x.nodeType === 1) { if (/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && !x.id && !x.name) x.name = 'f' + (++n); else fix(x); } }))).observe(document.body, { childList: true, subtree: true });
+  fix(document);
+})();
 
 </script>
 
