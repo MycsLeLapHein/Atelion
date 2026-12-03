@@ -955,6 +955,89 @@ function defParams(def) {
   return o;
 }
 
+/* ---------- import GLB (modèles 3D CC0, mode Architecte) ---------- */
+const GLBC = new Map(); /* nom -> {state:'load'|'ok'|'err', tris, bb} */
+function parseGLB(buf) {
+  const dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('glb');
+  let off = 12, json = null, bin = null;
+  while (off < buf.byteLength) {
+    const len = dv.getUint32(off, true), typ = dv.getUint32(off + 4, true);
+    if (typ === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, len)));
+    else if (typ === 0x004E4942) bin = new Uint8Array(buf, off + 8, len);
+    off += 8 + len;
+  }
+  const acc = i => {
+    const a = json.accessors[i], bv = json.bufferViews[a.bufferView];
+    const nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], CT = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array }[a.componentType];
+    const base = (bin.byteOffset + (bv.byteOffset || 0) + (a.byteOffset || 0));
+    const stride = bv.byteStride ? bv.byteStride / CT.BYTES_PER_ELEMENT : nc, out = new Array(a.count);
+    const src = new CT(bin.buffer.slice(base, base + (a.count - 1) * stride * CT.BYTES_PER_ELEMENT + nc * CT.BYTES_PER_ELEMENT));
+    for (let k = 0; k < a.count; k++) { const r = []; for (let c = 0; c < nc; c++) r.push(src[k * stride + c]); out[k] = nc === 1 ? r[0] : r; }
+    return out;
+  };
+  const mul = (A, B) => { const R = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) R[c * 4 + r] += A[k * 4 + r] * B[c * 4 + k]; return R; };
+  const trs = n => {
+    if (n.matrix) return n.matrix.slice();
+    const t = n.translation || [0, 0, 0], q = n.rotation || [0, 0, 0, 1], s = n.scale || [1, 1, 1], [x, y, z, w] = q;
+    return [(1 - 2 * (y * y + z * z)) * s[0], (2 * (x * y + z * w)) * s[0], (2 * (x * z - y * w)) * s[0], 0,
+      (2 * (x * y - z * w)) * s[1], (1 - 2 * (x * x + z * z)) * s[1], (2 * (y * z + x * w)) * s[1], 0,
+      (2 * (x * z + y * w)) * s[2], (2 * (y * z - x * w)) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0, t[0], t[1], t[2], 1];
+  };
+  const tris = [];
+  const visit = (ni, M) => {
+    const n = json.nodes[ni], W = mul(M, trs(n));
+    if (n.mesh != null) for (const pr of json.meshes[n.mesh].primitives) {
+      const P = acc(pr.attributes.POSITION), N = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL) : null;
+      const idx = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
+      const mat = json.materials && json.materials[pr.material || 0], f = (mat && mat.pbrMetallicRoughness && mat.pbrMetallicRoughness.baseColorFactor) || [.8, .8, .8, 1];
+      const tp = p => [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]];
+      const tn = p => { const v = [W[0] * p[0] + W[4] * p[1] + W[8] * p[2], W[1] * p[0] + W[5] * p[1] + W[9] * p[2], W[2] * p[0] + W[6] * p[1] + W[10] * p[2]], l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+      for (let i = 0; i + 2 < idx.length; i += 3) {
+        const a = tp(P[idx[i]]), b = tp(P[idx[i + 1]]), c = tp(P[idx[i + 2]]);
+        let fn = null;
+        for (const [q, p] of [[a, idx[i]], [b, idx[i + 1]], [c, idx[i + 2]]]) tris.push(q[0], q[1], q[2], ...(N ? tn(N[p]) : (fn = fn || [0, 1, 0])), f[0], f[1], f[2]);
+      }
+    }
+    (n.children || []).forEach(ci => visit(ci, W));
+  };
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  ((json.scenes && json.scenes[json.scene || 0].nodes) || [0]).forEach(ni => visit(ni, I));
+  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < tris.length; i += 9) for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], tris[i + c]); mx[c] = Math.max(mx[c], tris[i + c]); }
+  /* normalisation : centré en x/z, posé sur le sol, boîte unité */
+  const sz = [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]], out = new Float32Array(tris.length);
+  for (let i = 0; i < tris.length; i += 9) {
+    out[i] = (tris[i] - mn[0]) / sz[0] - .5; out[i + 1] = (tris[i + 1] - mn[1]) / sz[1]; out[i + 2] = (tris[i + 2] - mn[2]) / sz[2] - .5;
+    for (let c = 3; c < 9; c++) out[i + c] = tris[i + c];
+  }
+  return { tris: out, size: sz };
+}
+function glbLoad(name) {
+  let e = GLBC.get(name);
+  if (e) return e;
+  e = { state: 'load' }; GLBC.set(name, e);
+  fetch('models/' + name + '.glb').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => { Object.assign(e, parseGLB(b), { state: 'ok' }); partsCache.clear(); geomDirty = true; if (typeof draw === 'function') draw(); if (typeof renderLibrary === 'function') renderLibrary(); })
+    .catch(() => { e.state = 'err'; });
+  return e;
+}
+/* meuble = un bloc « boîte » (2D, collisions, sélection) portant le maillage 3D mis à l'échelle w×h×d */
+function buildGlb(name, flip) {
+  return P => {
+    const e = glbLoad(name), w = P.w, h = P.h, d = P.d;
+    const box = B(-w / 2, w / 2, 0, h, -d / 2, d / 2, { kind: 'glb' });
+    if (e.state !== 'ok') return [box];
+    const T = e.tris, o = new Float32Array(T.length), sg = flip ? -1 : 1;
+    for (let i = 0; i < T.length; i += 9) {
+      o[i] = T[i] * w * sg; o[i + 1] = T[i + 1] * h; o[i + 2] = T[i + 2] * d * sg;
+      const nx = T[i + 3] / w * sg, ny = T[i + 4] / h, nz = T[i + 5] / d * sg, l = Math.hypot(nx, ny, nz) || 1;
+      o[i + 3] = nx / l; o[i + 4] = ny / l; o[i + 5] = nz / l; o[i + 6] = T[i + 6]; o[i + 7] = T[i + 7]; o[i + 8] = T[i + 8];
+    }
+    box.tris = o;
+    return [box];
+  };
+}
 /* ==========================================================================
    ARCHITECTE — couleurs, constructeurs et bibliothèque de meubles d'agencement
    Repère local identique à la menuiserie : x = largeur, y = hauteur, z = profondeur.
@@ -1293,7 +1376,7 @@ function buildToilet(P) {
 }
 
 /* ---------- catalogue ---------- */
-const ACATS = ['Mes meubles (atelier)', 'Murs & ouvertures', 'Salon', 'Cuisine', 'Chambre', 'Bureau', 'Salle de bain', 'Déco & divers'];
+const ACATS = ['Mes meubles (atelier)', 'Murs & ouvertures', 'Salon', 'Cuisine', 'Chambre', 'Bureau', 'Salle de bain', 'Déco & divers', 'Modèles 3D (test)'];
 const P_SEATS = { key: 'seats', label: 'Places (coussins)', min: 1, max: 6, step: 1, def: 3 };
 const P_ARM = { key: 'arm', label: 'Accoudoirs', min: 5, max: 30, step: 1, def: 16, unit: 'cm' };
 const P_LEAVES = { key: 'leaves', label: 'Vantaux', min: 1, max: 4, step: 1, def: 2 };
@@ -1371,6 +1454,10 @@ if (LIB.surMesure) { LIB.surMesure.role = 'wall'; LIB.surMesure.fc = 50; }
 
 const isWall = it => !!(it && LIB[it.type] && LIB[it.type].wall);
 const isOpening = it => !!(it && LIB[it.type] && LIB[it.type].opening);
+/* ---- test : modèles 3D Kenney (CC0) ---- */
+D('glbCanape', { label: 'Canapé (modèle 3D)', acat: 'Modèles 3D (test)', color: 'tissuGris', dims: { w: 200, h: 85, d: 90 }, build: buildGlb('loungeSofa'), params: [], role: 'wall', grp: 'salon', fc: 70 });
+D('glbLit', { label: 'Lit double (modèle 3D)', acat: 'Modèles 3D (test)', color: 'hetre', dims: { w: 160, h: 70, d: 210 }, build: buildGlb('bedDouble'), params: [], role: 'wall', grp: 'chambre', fc: 60, bed: true });
+D('glbTable', { label: 'Table (modèle 3D)', acat: 'Modèles 3D (test)', color: 'chene', dims: { w: 160, h: 75, d: 90 }, build: buildGlb('table'), params: [], role: 'free', grp: 'salon', fc: 0 });
 
 /* ==========================================================================
    ÉTAT, HISTORIQUE, GÉOMÉTRIE
@@ -1955,6 +2042,14 @@ function buildScene() {
       if (sel) col = mixC(col, [1, 0.8, 0.5], 0.10);
       if (isSelPn) col = mixC(col, ORANGE, 0.5);
       const ea = isSelPn ? hi : edge;
+      if (p.tris) {
+        const T = p.tris, tint = sel ? 0.10 : 0;
+        for (let i = 0; i < T.length; i += 9) {
+          let cc = [T[i + 6], T[i + 7], T[i + 8]]; if (sel) cc = mixC(cc, [1, 0.8, 0.5], tint);
+          pv(Wp(T[i], T[i + 1], T[i + 2]), Nn(T[i + 3], T[i + 4], T[i + 5]), cc);
+        }
+        continue;
+      }
       if (p.k === 'b') {
         const { x0, x1, y0, y1, z0, z1 } = p;
         const P = [Wp(x0, y0, z0), Wp(x1, y0, z0), Wp(x1, y0, z1), Wp(x0, y0, z1), Wp(x0, y1, z0), Wp(x1, y1, z0), Wp(x1, y1, z1), Wp(x0, y1, z1)];
@@ -3187,6 +3282,20 @@ function thumbParts(cv, parts, w, h, d, hex) {
   const sorted = parts.slice().sort((a, b) => near(a) - near(b));
   for (const p of sorted) {
     if (p.k !== 'b') { const c = px(p.cx, p.y1, p.cz); ctx.fillStyle = shade(hex, p.m || 1); ctx.beginPath(); ctx.ellipse(c[0], c[1], p.r * k, p.r * k * 0.4, 0, 0, 7); ctx.fill(); const b = px(p.cx, p.y0, p.cz); ctx.fillRect(c[0] - p.r * k, c[1], p.r * k * 2, b[1] - c[1]); continue; }
+    if (p.tris) {
+      const T = p.tris, L = [];
+      for (let i = 0; i < T.length; i += 27) {
+        const v = [0, 9, 18].map(o => [T[i + o], T[i + o + 1], T[i + o + 2]]);
+        L.push({ v, z: (v[0][2] + v[1][2] + v[2][2]) / 3 + (v[0][1] + v[1][1] + v[2][1]) / 3 * 0.9 + (v[0][0] + v[1][0] + v[2][0]) / 3 * 0.45, n: [T[i + 3], T[i + 4], T[i + 5]], c: [T[i + 6], T[i + 7], T[i + 8]] });
+      }
+      L.sort((a, b) => a.z - b.z);
+      for (const q of L) {
+        const lum = clamp(0.55 + 0.25 * q.n[1] + 0.2 * q.n[2] + 0.1 * q.n[0], 0.35, 1.1);
+        ctx.beginPath(); q.v.forEach((u, j) => { const r = px(u[0], u[1], u[2]); j ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1]); }); ctx.closePath();
+        const col = q.c.map(x => Math.round(clamp(x * lum, 0, 1) * 255)); ctx.fillStyle = `rgb(${col})`; ctx.fill(); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .4; ctx.stroke();
+      }
+      continue;
+    }
     const f = [[p.x0, p.y0, p.z1], [p.x1, p.y0, p.z1], [p.x1, p.y1, p.z1], [p.x0, p.y1, p.z1]].map(q => px(...q));
     const t = [[p.x0, p.y1, p.z0], [p.x1, p.y1, p.z0], [p.x1, p.y1, p.z1], [p.x0, p.y1, p.z1]].map(q => px(...q));
     const s = [[p.x1, p.y0, p.z0], [p.x1, p.y0, p.z1], [p.x1, p.y1, p.z1], [p.x1, p.y1, p.z0]].map(q => px(...q));
