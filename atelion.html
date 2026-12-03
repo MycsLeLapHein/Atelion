@@ -1038,6 +1038,8 @@ function buildGlb(name, flip) {
     return [box];
   };
 }
+
+const GLBSZ = {"bathroomCabinet":[0.23,0.39,0.13],"bathroomCabinetDrawer":[0.43,0.472,0.32],"bathroomMirror":[0.301,0.435,0.144],"bathroomSink":[0.34,0.56,0.29],"bathroomSinkSquare":[0.43,0.58,0.3],"bathtub":[1.19,0.42,0.56],"bear":[0.39,0.45,0.247],"bedBunk":[0.571,0.85,1.095],"bedDouble":[0.956,0.375,1.125],"bedSingle":[0.571,0.375,1.125],"bench":[0.4,0.47,0.2],"benchCushion":[0.4,0.46,0.2],"benchCushionLow":[0.42,0.2,0.22],"bookcaseClosed":[0.4,0.85,0.25],"bookcaseClosedDoors":[0.4,0.85,0.25],"bookcaseClosedWide":[0.8,0.79,0.25],"bookcaseOpen":[0.4,0.88,0.25],"bookcaseOpenLow":[0.4,0.4,0.25],"books":[0.15,0.104,0.095],"cabinetBed":[0.266,0.233,0.215],"cabinetBedDrawer":[0.266,0.263,0.217],"cabinetBedDrawerTable":[0.266,0.263,0.217],"cabinetTelevision":[0.8,0.31,0.25],"cabinetTelevisionDoors":[0.8,0.31,0.26],"cardboardBoxClosed":[0.212,0.281,0.212],"cardboardBoxOpen":[0.372,0.281,0.212],"ceilingFan":[0.455,0.134,0.525],"chair":[0.2,0.47,0.2],"chairCushion":[0.2,0.46,0.2],"chairDesk":[0.335,0.608,0.314],"chairModernCushion":[0.2,0.46,0.2],"chairModernFrameCushion":[0.2,0.46,0.2],"chairRounded":[0.2,0.455,0.2],"coatRack":[0.448,0.28,0.134],"coatRackStanding":[0.273,0.77,0.273],"computerKeyboard":[0.282,0.028,0.118],"computerMouse":[0.05,0.024,0.085],"computerScreen":[0.393,0.294,0.104],"desk":[0.734,0.384,0.392],"deskCorner":[0.974,0.384,0.974],"doorway":[0.486,1.01,0.113],"doorwayFront":[0.486,1.01,0.113],"doorwayOpen":[0.486,1.01,0.089],"dryer":[0.39,0.47,0.38],"floorCorner":[0.55,0.05,0.55],"floorCornerRound":[0.55,0.05,0.55],"floorFull":[1,0.05,1],"floorHalf":[0.5,0.05,1],"hoodLarge":[0.43,0.37,0.285],"hoodModern":[0.43,0.4,0.285],"kitchenBar":[0.43,0.42,0.21],"kitchenBarEnd":[0.102,0.42,0.21],"kitchenBlender":[0.136,0.228,0.109],"kitchenCabinet":[0.43,0.45,0.45],"kitchenCabinetCornerInner":[0.46,0.45,0.46],"kitchenCabinetCornerRound":[0.45,0.45,0.45],"kitchenCabinetDrawer":[0.43,0.45,0.45],"kitchenCabinetUpper":[0.43,0.39,0.22],"kitchenCabinetUpperCorner":[0.215,0.39,0.21],"kitchenCabinetUpperDouble":[0.43,0.39,0.22],"kitchenCabinetUpperLow":[0.43,0.195,0.22],"kitchenCoffeeMachine":[0.19,0.177,0.24],"kitchenFridge":[0.43,0.92,0.292],"kitchenFridgeBuiltIn":[0.43,0.869,0.45],"kitchenFridgeLarge":[0.52,0.92,0.406],"kitchenFridgeSmall":[0.43,0.6,0.292],"kitchenMicrowave":[0.29,0.18,0.23],"kitchenSink":[0.43,0.49,0.45],"kitchenStove":[0.43,0.45,0.45],"kitchenStoveElectric":[0.43,0.45,0.45],"lampRoundFloor":[0.152,0.86,0.176],"lampRoundTable":[0.152,0.314,0.176],"lampSquareCeiling":[0.12,0.23,0.12],"lampSquareFloor":[0.12,0.86,0.12],"lampSquareTable":[0.12,0.29,0.12],"lampWall":[0.227,0.093,0.15],"laptop":[0.264,0.162,0.24],"loungeChair":[0.49,0.46,0.41],"loungeChairRelax":[0.49,0.63,0.675],"loungeDesignChair":[0.73,0.4,0.41],"loungeDesignSofa":[1.12,0.4,0.41],"loungeDesignSofaCorner":[1.35,0.4,1.35],"loungeSofa":[0.98,0.46,0.41],"loungeSofaCorner":[0.98,0.46,0.98],"loungeSofaLong":[0.98,0.46,0.82],"loungeSofaOttoman":[0.44,0.23,0.45],"paneling":[0.5,0.595,0.03],"pillow":[0.23,0.222,0.088],"pillowBlue":[0.23,0.129,0.063],"pillowBlueLong":[0.517,0.222,0.088],"pillowLong":[0.387,0.222,0.088],"plantSmall1":[0.095,0.14,0.095],"plantSmall2":[0.095,0.14,0.095],"plantSmall3":[0.098,0.145,0.085],"pottedPlant":[0.212,0.654,0.241],"radio":[0.315,0.228,0.098],"rugDoormat":[0.429,0.01,0.237],"rugRectangle":[1.57,0.01,0.92],"rugRound":[0.92,0.01,0.92],"rugRounded":[1.57,0.01,0.92],"rugSquare":[0.904,0.01,0.92],"shower":[0.562,1.094,0.582],"showerRound":[0.562,1.094,0.562],"sideTable":[0.534,0.384,0.22],"sideTableDrawers":[0.534,0.384,0.222],"speaker":[0.148,0.636,0.148],"speakerSmall":[0.148,0.298,0.133],"stairs":[1.823,1.34,0.79],"stairsCorner":[1.774,1.34,1.426],"stairsOpen":[1.823,1.34,0.79],"stairsOpenSingle":[1.823,1.34,0.79],"stoolBar":[0.265,0.435,0.23],"stoolBarSquare":[0.153,0.405,0.148],"table":[0.841,0.327,0.447],"tableCloth":[0.841,0.327,0.447],"tableCoffee":[0.661,0.23,0.4],"tableCoffeeGlass":[0.661,0.23,0.4],"tableCoffeeGlassSquare":[0.4,0.23,0.4],"tableCoffeeSquare":[0.4,0.23,0.4],"tableCross":[0.852,0.347,0.447],"tableCrossCloth":[0.852,0.347,0.447],"tableGlass":[0.841,0.327,0.447],"tableRound":[0.693,0.367,0.8],"televisionAntenna":[0.265,0.103,0.08],"televisionModern":[0.685,0.455,0.128],"televisionVintage":[0.41,0.27,0.27],"toaster":[0.188,0.13,0.1],"toilet":[0.313,0.451,0.477],"toiletSquare":[0.304,0.451,0.387],"trashcan":[0.208,0.428,0.234],"wall":[1,1.29,0.05],"wallCorner":[0.55,1.29,0.55],"wallCornerRond":[0.55,1.29,0.55],"wallDoorway":[1,1.29,0.089],"wallDoorwayWide":[1,1.29,0.089],"wallHalf":[0.5,1.29,0.05],"wallWindow":[1,1.29,0.089],"wallWindowSlide":[1,1.29,0.089],"washer":[0.39,0.47,0.39],"washerDryerStacked":[0.39,0.94,0.39]};
 /* ==========================================================================
    ARCHITECTE — couleurs, constructeurs et bibliothèque de meubles d'agencement
    Repère local identique à la menuiserie : x = largeur, y = hauteur, z = profondeur.
@@ -1376,7 +1378,7 @@ function buildToilet(P) {
 }
 
 /* ---------- catalogue ---------- */
-const ACATS = ['Mes meubles (atelier)', 'Murs & ouvertures', 'Salon', 'Cuisine', 'Chambre', 'Bureau', 'Salle de bain', 'Déco & divers', 'Modèles 3D (test)'];
+const ACATS = ['Mes meubles (atelier)', 'Murs & ouvertures', 'Salon', 'Cuisine', 'Chambre', 'Bureau', 'Salle de bain', 'Déco & divers'];
 const P_SEATS = { key: 'seats', label: 'Places (coussins)', min: 1, max: 6, step: 1, def: 3 };
 const P_ARM = { key: 'arm', label: 'Accoudoirs', min: 5, max: 30, step: 1, def: 16, unit: 'cm' };
 const P_LEAVES = { key: 'leaves', label: 'Vantaux', min: 1, max: 4, step: 1, def: 2 };
@@ -1454,10 +1456,100 @@ if (LIB.surMesure) { LIB.surMesure.role = 'wall'; LIB.surMesure.fc = 50; }
 
 const isWall = it => !!(it && LIB[it.type] && LIB[it.type].wall);
 const isOpening = it => !!(it && LIB[it.type] && LIB[it.type].opening);
-/* ---- test : modèles 3D Kenney (CC0) ---- */
-D('glbCanape', { label: 'Canapé (modèle 3D)', acat: 'Modèles 3D (test)', color: 'tissuGris', dims: { w: 200, h: 85, d: 90 }, build: buildGlb('loungeSofa'), params: [], role: 'wall', grp: 'salon', fc: 70 });
-D('glbLit', { label: 'Lit double (modèle 3D)', acat: 'Modèles 3D (test)', color: 'hetre', dims: { w: 160, h: 70, d: 210 }, build: buildGlb('bedDouble'), params: [], role: 'wall', grp: 'chambre', fc: 60, bed: true });
-D('glbTable', { label: 'Table (modèle 3D)', acat: 'Modèles 3D (test)', color: 'chene', dims: { w: 160, h: 75, d: 90 }, build: buildGlb('table'), params: [], role: 'free', grp: 'salon', fc: 0 });
+/* ==========================================================================
+   Modèles 3D Kenney (CC0) : remplacent les anciens blocs quand un modèle existe.
+   Les dimensions restent celles du meuble réel (le modèle est mis à l'échelle w × h × d).
+   ========================================================================== */
+const GLB_SWAP = {
+  canape: ['loungeSofaLong', 210, 85, 92], canape2: ['loungeSofa', 160, 82, 88], canapeAngle: ['loungeSofaCorner', 250, 85, 250],
+  fauteuil: ['loungeChair', 82, 85, 84], tableBasse: ['tableCoffee', 100, 40, 55], buffet: ['cabinetTelevisionDoors', 180, 70, 42],
+  tv: ['televisionModern', 110, 68, 22],
+  frigo: ['kitchenFridge', 60, 185, 65], frigoAm: ['kitchenFridgeLarge', 92, 178, 72], cuisiniere: ['kitchenStove', 60, 90, 60],
+  evier: ['kitchenSink', 120, 90, 60], hotte: ['hoodModern', 60, 70, 50], tabouret: ['stoolBar', 38, 65, 38],
+  tableHaute: ['kitchenBar', 150, 100, 55], colonneCuisine: ['bookcaseClosedDoors', 60, 205, 55],
+  lit160: ['bedDouble', 165, 80, 205], lit90: ['bedSingle', 95, 75, 195], chevet: ['cabinetBedDrawerTable', 45, 52, 40],
+  armoire: ['bookcaseClosedWide', 150, 210, 60], caisson: ['cabinetBedDrawer', 45, 55, 45],
+  fauteuilBureau: ['chairDesk', 60, 100, 60], ecran: ['computerScreen', 55, 42, 20],
+  baignoire: ['bathtub', 170, 58, 75], douche: ['shower', 90, 200, 90], vasque: ['bathroomCabinetDrawer', 80, 85, 50],
+  wc: ['toilet', 38, 78, 68], laveLinge: ['washer', 60, 85, 60], colonneSdb: ['bookcaseOpen', 35, 150, 30],
+  tapis: ['rugRectangle', 200, 1.5, 140], tapisRond: ['rugRound', 160, 1.5, 160],
+  plante: ['pottedPlant', 45, 120, 45], lampadaire: ['lampRoundFloor', 30, 165, 30]
+};
+Object.keys(GLB_SWAP).forEach(id => {
+  const [g, w, h, d] = GLB_SWAP[id], def = LIB[id];
+  if (!def) return;
+  def.build = buildGlb(g); def.params = []; def.glb = g; def.dims = { w, h, d };
+});
+/* nouveaux meubles issus du kit : dimensions déduites du modèle (échelle uniforme sur w, h ou d) */
+function glbNew(id, g, label, acat, by, ref, o) {
+  const s = GLBSZ[g], k = ref / s[by === 'w' ? 0 : by === 'h' ? 1 : 2], r = v => Math.round(v * 10) / 10;
+  const dims = { w: r(s[0] * k), h: r(s[1] * k), d: r(s[2] * k) };
+  if (o && o.flat) dims.h = 1.5;
+  D(id, Object.assign({ label, acat, color: 'chene', dims, build: buildGlb(g), params: [], glb: g, fc: 0 }, o));
+}
+const ONTOP_BUREAU = ['bureau', 'bureau3d', 'bureauAngle'];
+/* Salon */
+glbNew('canapeDesign', 'loungeDesignSofa', 'Canapé design', 'Salon', 'w', 190, { role: 'wall', grp: 'salon', fc: 70 });
+glbNew('canapeDesignAngle', 'loungeDesignSofaCorner', 'Canapé d’angle design', 'Salon', 'w', 240, { role: 'wall', grp: 'salon', fc: 40 });
+glbNew('canapePouf', 'loungeSofaOttoman', 'Pouf repose-pieds', 'Salon', 'w', 60, { role: 'free', grp: 'salon', fc: 0 });
+glbNew('fauteuilDesign', 'loungeDesignChair', 'Fauteuil design', 'Salon', 'w', 75, { role: 'wall', grp: 'salon', fc: 50 });
+glbNew('fauteuilRelax', 'loungeChairRelax', 'Fauteuil relax', 'Salon', 'w', 80, { role: 'wall', grp: 'salon', fc: 50 });
+glbNew('tableBasseVerre', 'tableCoffeeGlass', 'Table basse verre', 'Salon', 'w', 100, { role: 'free', grp: 'salon' });
+glbNew('tableBasseCarree', 'tableCoffeeSquare', 'Table basse carrée', 'Salon', 'w', 75, { role: 'free', grp: 'salon' });
+glbNew('meubleTvBas', 'cabinetTelevision', 'Meuble TV ouvert', 'Salon', 'w', 150, { role: 'wall', grp: 'salon', fc: 60 });
+glbNew('tvAncienne', 'televisionVintage', 'Télévision ancienne', 'Salon', 'w', 60, { role: 'ontop', onTop: ['meubleTV', 'meubleTvBas', 'buffet', 'commode', 'bureau'], grp: 'salon' });
+glbNew('bibliothequeFermee', 'bookcaseClosed', 'Bibliothèque fermée', 'Salon', 'h', 190, { role: 'wall', grp: 'salon', fc: 70 });
+glbNew('bibliothequeOuverte', 'bookcaseOpen', 'Bibliothèque ouverte', 'Salon', 'h', 180, { role: 'wall', grp: 'salon', fc: 70 });
+glbNew('bibliothequeBasse', 'bookcaseOpenLow', 'Bibliothèque basse', 'Salon', 'w', 100, { role: 'wall', grp: 'salon', fc: 60 });
+glbNew('banc', 'benchCushion', 'Banc à coussin', 'Salon', 'w', 110, { role: 'wall', grp: 'salon', fc: 40 });
+glbNew('bout', 'sideTable', 'Bout de canapé', 'Salon', 'w', 45, { role: 'free', grp: 'salon' });
+glbNew('radio', 'radio', 'Radio', 'Salon', 'w', 30, { role: 'ontop', onTop: ['meubleTV', 'meubleTvBas', 'buffet', 'commode', 'bibliothequeBasse'], grp: 'salon' });
+/* Cuisine & repas */
+glbNew('tableRonde3d', 'tableRound', 'Table ronde', 'Cuisine', 'd', 110, { role: 'free', grp: 'cuisine' });
+glbNew('tableVerre', 'tableGlass', 'Table en verre', 'Cuisine', 'w', 160, { role: 'free', grp: 'cuisine' });
+glbNew('tableCroisee', 'tableCross', 'Table pieds croisés', 'Cuisine', 'w', 160, { role: 'free', grp: 'cuisine' });
+glbNew('chaiseSimple', 'chair', 'Chaise', 'Cuisine', 'h', 90, { role: 'chair', grp: 'cuisine' });
+glbNew('chaiseCoussin', 'chairCushion', 'Chaise à coussin', 'Cuisine', 'h', 90, { role: 'chair', grp: 'cuisine' });
+glbNew('chaiseModerne', 'chairModernCushion', 'Chaise moderne', 'Cuisine', 'h', 88, { role: 'chair', grp: 'cuisine' });
+glbNew('chaiseRonde', 'chairRounded', 'Chaise arrondie', 'Cuisine', 'h', 85, { role: 'chair', grp: 'cuisine' });
+glbNew('meubleBasCuisine', 'kitchenCabinet', 'Meuble bas cuisine', 'Cuisine', 'w', 60, { color: 'blanc', role: 'wall', grp: 'cuisine', fc: 90 });
+glbNew('meubleTiroirsCuisine', 'kitchenCabinetDrawer', 'Meuble bas à tiroirs', 'Cuisine', 'w', 60, { color: 'blanc', role: 'wall', grp: 'cuisine', fc: 90 });
+glbNew('meubleHautCuisine', 'kitchenCabinetUpper', 'Meuble haut cuisine', 'Cuisine', 'w', 60, { color: 'blanc', elev: 140, role: 'wall', grp: 'cuisine' });
+glbNew('meubleHautDouble', 'kitchenCabinetUpperDouble', 'Meuble haut double', 'Cuisine', 'w', 120, { color: 'blanc', elev: 140, role: 'wall', grp: 'cuisine' });
+glbNew('cuisiniereElec', 'kitchenStoveElectric', 'Cuisinière électrique', 'Cuisine', 'w', 60, { color: 'inox', role: 'wall', grp: 'cuisine', fc: 90 });
+glbNew('frigoEncastre', 'kitchenFridgeBuiltIn', 'Frigo encastrable', 'Cuisine', 'w', 60, { color: 'inox', role: 'wall', grp: 'cuisine', fc: 80 });
+glbNew('petitFrigo', 'kitchenFridgeSmall', 'Petit frigo', 'Cuisine', 'w', 55, { color: 'inox', role: 'wall', grp: 'cuisine', fc: 70 });
+glbNew('microondes', 'kitchenMicrowave', 'Micro-ondes', 'Cuisine', 'w', 45, { color: 'inox', role: 'ontop', onTop: ['meubleBasCuisine', 'meubleTiroirsCuisine', 'evier'], grp: 'cuisine' });
+glbNew('machineCafe', 'kitchenCoffeeMachine', 'Machine à café', 'Cuisine', 'w', 25, { color: 'inox', role: 'ontop', onTop: ['meubleBasCuisine', 'meubleTiroirsCuisine', 'evier'], grp: 'cuisine' });
+glbNew('poubelle', 'trashcan', 'Poubelle', 'Cuisine', 'h', 60, { color: 'inox', role: 'corner', grp: 'cuisine' });
+/* Chambre */
+glbNew('litSuperpose', 'bedBunk', 'Lits superposés', 'Chambre', 'd', 200, { role: 'wall', grp: 'chambre', fc: 60 });
+glbNew('tableChevetTiroir', 'cabinetBedDrawer', 'Chevet à tiroir', 'Chambre', 'w', 45, { role: 'bedside', grp: 'chambre' });
+glbNew('chevetOuvert', 'cabinetBed', 'Chevet ouvert', 'Chambre', 'w', 45, { role: 'bedside', grp: 'chambre' });
+glbNew('portemanteau', 'coatRackStanding', 'Portemanteau', 'Chambre', 'h', 175, { color: 'noir', role: 'corner', grp: 'chambre' });
+/* Bureau */
+glbNew('bureau3d', 'desk', 'Bureau', 'Bureau', 'w', 140, { role: 'wall', grp: 'bureau', fc: 60 });
+glbNew('bureauAngle', 'deskCorner', 'Bureau d’angle', 'Bureau', 'w', 160, { role: 'wall', grp: 'bureau', fc: 60 });
+glbNew('ordiPortable', 'laptop', 'Ordinateur portable', 'Bureau', 'w', 34, { role: 'ontop', onTop: ONTOP_BUREAU, grp: 'bureau', color: 'inox' });
+glbNew('clavier', 'computerKeyboard', 'Clavier', 'Bureau', 'w', 44, { role: 'ontop', onTop: ONTOP_BUREAU, grp: 'bureau', color: 'noir' });
+glbNew('livres', 'books', 'Pile de livres', 'Bureau', 'w', 22, { role: 'ontop', onTop: ONTOP_BUREAU.concat(['bibliothequeBasse', 'meubleTvBas']), grp: 'bureau' });
+/* Salle de bain */
+glbNew('miroirSdb', 'bathroomMirror', 'Miroir salle de bain', 'Salle de bain', 'w', 60, { color: 'verre', elev: 110, role: 'wall', grp: 'sdb' });
+glbNew('lavaboCarre', 'bathroomSinkSquare', 'Lavabo carré', 'Salle de bain', 'w', 60, { color: 'porcelaine', role: 'wall', grp: 'sdb', fc: 60 });
+glbNew('meubleSdbTiroir', 'bathroomCabinetDrawer', 'Meuble sous vasque', 'Salle de bain', 'w', 70, { color: 'blanc', role: 'wall', grp: 'sdb', fc: 60 });
+glbNew('wcCarre', 'toiletSquare', 'WC carré', 'Salle de bain', 'w', 38, { color: 'porcelaine', role: 'wall', grp: 'sdb', fc: 60 });
+glbNew('doucheRonde', 'showerRound', 'Douche d’angle arrondie', 'Salle de bain', 'w', 90, { color: 'porcelaine', role: 'corner', grp: 'sdb', fc: 60 });
+glbNew('secheLinge', 'dryer', 'Sèche-linge', 'Salle de bain', 'w', 60, { color: 'blanc', role: 'wall', grp: 'sdb', fc: 70 });
+glbNew('colonneLaverie', 'washerDryerStacked', 'Lave-linge + sèche-linge', 'Salle de bain', 'w', 60, { color: 'blanc', role: 'wall', grp: 'sdb', fc: 70 });
+/* Déco */
+glbNew('tapisArrondi', 'rugRounded', 'Tapis arrondi', 'Déco & divers', 'w', 180, { flat: true, color: 'tissuBeige', role: 'rug' });
+glbNew('tapisCarre', 'rugSquare', 'Tapis carré', 'Déco & divers', 'w', 160, { flat: true, color: 'tissuBleu', role: 'rug' });
+glbNew('paillasson', 'rugDoormat', 'Paillasson', 'Déco & divers', 'w', 70, { flat: true, color: 'beton', role: 'rug' });
+glbNew('lampeTable', 'lampRoundTable', 'Lampe de table', 'Déco & divers', 'h', 40, { color: 'moutarde', role: 'ontop', onTop: ['meubleTV', 'meubleTvBas', 'buffet', 'commode', 'chevet', 'tableChevetTiroir', 'chevetOuvert', 'bout'], grp: 'salon' });
+glbNew('lampadaireCarre', 'lampSquareFloor', 'Lampadaire carré', 'Déco & divers', 'h', 165, { color: 'noir', role: 'corner' });
+glbNew('enceinte', 'speaker', 'Enceinte colonne', 'Déco & divers', 'h', 90, { color: 'noir', role: 'corner' });
+glbNew('petitePlante', 'plantSmall1', 'Petite plante', 'Déco & divers', 'h', 30, { color: 'tissuVert', role: 'ontop', onTop: ['meubleTV', 'meubleTvBas', 'buffet', 'commode', 'bibliothequeBasse', 'bout', 'bureau3d'], grp: 'salon' });
+glbNew('ventilateur', 'ceilingFan', 'Ventilateur de plafond', 'Déco & divers', 'w', 90, { color: 'blanc', elev: 237, role: 'free' });
 
 /* ==========================================================================
    ÉTAT, HISTORIQUE, GÉOMÉTRIE
@@ -3290,6 +3382,7 @@ function thumbParts(cv, parts, w, h, d, hex) {
       }
       L.sort((a, b) => a.z - b.z);
       for (const q of L) {
+        if (q.n[0] * 0.45 + q.n[1] * 0.9 + q.n[2] < 0.05) continue;
         const lum = clamp(0.55 + 0.25 * q.n[1] + 0.2 * q.n[2] + 0.1 * q.n[0], 0.35, 1.1);
         ctx.beginPath(); q.v.forEach((u, j) => { const r = px(u[0], u[1], u[2]); j ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1]); }); ctx.closePath();
         const col = q.c.map(x => Math.round(clamp(x * lum, 0, 1) * 255)); ctx.fillStyle = `rgb(${col})`; ctx.fill(); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .4; ctx.stroke();
