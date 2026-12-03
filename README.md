@@ -17,6 +17,9 @@
 ### 20 formes prêtes à l'emploi, modifiables au cm
 Placard 2 portes · Bibliothèque · Commode · Meuble TV · Étagère murale · Table · Table ronde · Bureau · Chaise · Banc · Meuble bas + plan de travail · Îlot central · Meuble haut · Lit · Escalier · Bloc · Planche · Colonne — plus un **meuble sur mesure** assemblé **panneau par panneau** (joues, dessus, dessous, fond, tablettes, portes, pieds) avec orientation Face / Côté / À plat.
 
+### Bois du commerce
+Catégorie de la bibliothèque Menuiserie : planches (sapin, chêne, noyer), tasseaux, liteaux, chevrons, solives, poutres, madriers, plinthe, tablette, plan de travail, panneaux contreplaqué et lamellé-collé, aux formats courants. Cotes modifiables, comptées dans le débit.
+
 ### Débit & sorties
 - **Fiche de débit** : longueur, largeur, épaisseur, quantité, m², métrage de chant, volume, détail par élément.
 - **Impression** d'une planche A4 (plan + vue 3D + fiche de débit + cartouche).
@@ -103,7 +106,7 @@ Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa pro
 
 ## Modèles 3D — mode Architecte
 
-Les meubles de l'Architecte utilisent un pack de modèles 3D CC0 (style low-poly arrondi, couleurs unies), chargés à la demande depuis le dossier `models/` (fichiers .glb, mis en cache par le service worker). Chaque meuble démarre à sa taille réelle ; le modèle est mis à l'échelle largeur × hauteur × profondeur. Catégorie « Chauffage » : cheminée, poêle à bois, poêle à granulés, radiateur. Les murs, portes, fenêtres et baies restent générés par l'appli. Le mode Menuiserie n'est pas modifié : en Architecte, les formes de l'atelier (table, chaise, placard…) sont remplacées dans la bibliothèque par leur version modèle 3D.
+Les meubles de l'Architecte utilisent le pack de modèles 3D CC0 « atelion_assets v3 » (style low-poly arrondi ; géométrie compressée, lue directement par l'appli), chargés à la demande depuis le dossier `models/` (fichiers .glb, mis en cache par le service worker). Chaque meuble démarre à sa taille réelle ; le modèle est mis à l'échelle largeur × hauteur × profondeur. Catégorie « Chauffage » : cheminée, poêle à bois, poêle à granulés, radiateur. Les murs, portes, fenêtres et baies restent générés par l'appli. Le rendu 3D est harmonisé entre les deux modes (contours discrets, mêmes teintes de bois). Les formes paramétriques de la Menuiserie restent construites panneau par panneau : en Architecte, les formes de l'atelier (table, chaise, placard…) sont remplacées dans la bibliothèque par leur version modèle 3D.
 
 ## Projets séparés : Menuiserie / Architecte
 

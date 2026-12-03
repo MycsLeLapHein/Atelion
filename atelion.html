@@ -795,6 +795,33 @@ D('colonne', {
   labels: { w: 'Diamètre', d: 'Profondeur' },
   build: P => [CYL(0, 0, P.w / 2, 0, P.h, { m: 1, kind: 'tourne' })], params: []
 });
+/* « Bois du commerce » : sections et formats courants (pack d'assets v3, cotes en cm : longueur × épaisseur × largeur). Dimensions modifiables ; comptés dans le débit. */
+const BOIS_COMMERCE = [
+  ['chevron_63x75_3m', 'Chevron 63 × 75 mm, 3 m', 300, 6.3, 7.5, 'pin'],
+  ['demi_panneau_18', 'Demi-panneau 1,22 × 0,61 m (18 mm)', 122.0, 1.8, 61.0, 'hetre'],
+  ['liteau_25x38_2m4', 'Liteau 25 × 38 mm, 2,4 m', 240.0, 2.5, 3.8, 'pin'],
+  ['madrier_75x225_3m', 'Madrier 75 × 225 mm, 3 m', 300, 22.5, 7.5, 'pin'],
+  ['panneau_contreplaque_10', 'Panneau contreplaqué 2,5 × 1,22 m (10 mm)', 250.0, 1.0, 122.0, 'hetre'],
+  ['panneau_contreplaque_18', 'Panneau contreplaqué 2,5 × 1,22 m (18 mm)', 250.0, 1.8, 122.0, 'hetre'],
+  ['panneau_lamelle_colle', 'Panneau lamellé-collé chêne 2 × 0,6 m (18 mm)', 200, 1.8, 60.0, 'chene'],
+  ['plan_de_travail_massif', 'Plan de travail chêne massif 2 × 0,63 m (38 mm)', 200, 3.8, 63.0, 'chene'],
+  ['planche_chene_20x27_2m', 'Planche chêne 2 m (200 × 27 mm)', 200, 2.7, 20.0, 'chene'],
+  ['planche_30x27_2m', 'Planche large 2 m (300 × 27 mm)', 200, 2.7, 30.0, 'pin'],
+  ['planche_noyer_15x22_2m', 'Planche noyer 2 m (150 × 22 mm)', 200, 2.2, 15.0, 'noyer'],
+  ['planche_15x22_2m', 'Planche sapin 2 m (150 × 22 mm)', 200, 2.2, 15.0, 'pin'],
+  ['planche_20x27_2m', 'Planche sapin 2 m (200 × 27 mm)', 200, 2.7, 20.0, 'pin'],
+  ['planche_20x27_3m', 'Planche sapin 3 m (200 × 27 mm)', 300, 2.7, 20.0, 'pin'],
+  ['plinthe_2m4', 'Plinthe 2,4 m (70 × 12 mm)', 240.0, 7.0, 1.2, 'pin'],
+  ['poutre_100x200_3m', 'Poutre 100 × 200 mm, 3 m', 300, 20.0, 10.0, 'pin'],
+  ['solive_63x150_3m', 'Solive 63 × 150 mm, 3 m', 300, 15.0, 6.3, 'pin'],
+  ['tablette_80x25', 'Tablette 80 × 25 cm (19 mm)', 80.0, 1.9, 25.0, 'pin'],
+  ['tasseau_27x27_2m', 'Tasseau 27 × 27 mm, 2 m', 200, 2.7, 2.7, 'pin'],
+  ['tasseau_40x40_2m', 'Tasseau 40 × 40 mm, 2 m', 200, 4.0, 4.0, 'pin'],
+];
+BOIS_COMMERCE.forEach(([id, label, w, h, d, color]) => D('bois_' + id, {
+  label, cat: 'Bois du commerce', color, dims: { w, h, d },
+  build: P => [B(-P.w / 2, P.w / 2, 0, P.h, -P.d / 2, P.d / 2, { m: 1.02, kind: 'plateau' })], params: []
+}));
 
 /* ==========================================================================
    MEUBLE SUR MESURE — assemblage libre de panneaux, cotes en cm
@@ -948,7 +975,7 @@ D('surMesure', {
   }).filter(Boolean)
 });
 
-const CATS = ['Sur mesure', 'Rangements', 'Tables & assises', 'Cuisine', 'Chambre', 'Structures'];
+const CATS = ['Sur mesure', 'Rangements', 'Tables & assises', 'Cuisine', 'Chambre', 'Structures', 'Bois du commerce'];
 
 function defParams(def) {
   const o = {};
@@ -970,11 +997,12 @@ function parseGLB(buf) {
   }
   const acc = i => {
     const a = json.accessors[i], bv = json.bufferViews[a.bufferView];
-    const nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], CT = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array }[a.componentType];
+    const nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], CT = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array, 5122: Int16Array, 5120: Int8Array }[a.componentType];
+    const nrm = a.normalized ? { 5121: 255, 5123: 65535, 5122: 32767, 5120: 127 }[a.componentType] : 0;
     const base = (bin.byteOffset + (bv.byteOffset || 0) + (a.byteOffset || 0));
     const stride = bv.byteStride ? bv.byteStride / CT.BYTES_PER_ELEMENT : nc, out = new Array(a.count);
     const src = new CT(bin.buffer.slice(base, base + (a.count - 1) * stride * CT.BYTES_PER_ELEMENT + nc * CT.BYTES_PER_ELEMENT));
-    for (let k = 0; k < a.count; k++) { const r = []; for (let c = 0; c < nc; c++) r.push(src[k * stride + c]); out[k] = nc === 1 ? r[0] : r; }
+    for (let k = 0; k < a.count; k++) { const r = []; for (let c = 0; c < nc; c++) r.push(nrm ? Math.max(-1, src[k * stride + c] / nrm) : src[k * stride + c]); out[k] = nc === 1 ? r[0] : r; }
     return out;
   };
   const mul = (A, B) => { const R = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) R[c * 4 + r] += A[k * 4 + r] * B[c * 4 + k]; return R; };
@@ -991,13 +1019,13 @@ function parseGLB(buf) {
     if (n.mesh != null) for (const pr of json.meshes[n.mesh].primitives) {
       const P = acc(pr.attributes.POSITION), N = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL) : null;
       const idx = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
-      const mat = json.materials && json.materials[pr.material || 0], f = (mat && mat.pbrMetallicRoughness && mat.pbrMetallicRoughness.baseColorFactor) || [.8, .8, .8, 1];
+      const mat = json.materials && json.materials[pr.material || 0], f0 = (mat && mat.pbrMetallicRoughness && mat.pbrMetallicRoughness.baseColorFactor) || [.8, .8, .8, 1];
       const tp = p => [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]];
       const tn = p => { const v = [W[0] * p[0] + W[4] * p[1] + W[8] * p[2], W[1] * p[0] + W[5] * p[1] + W[9] * p[2], W[2] * p[0] + W[6] * p[1] + W[10] * p[2]], l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
       for (let i = 0; i + 2 < idx.length; i += 3) {
         const a = tp(P[idx[i]]), b = tp(P[idx[i + 1]]), c = tp(P[idx[i + 2]]);
         let fn = null;
-        for (const [q, p] of [[a, idx[i]], [b, idx[i + 1]], [c, idx[i + 2]]]) tris.push(q[0], q[1], q[2], ...(N ? tn(N[p]) : (fn = fn || [0, 1, 0])), f[0], f[1], f[2]);
+        for (const [q, p] of [[a, idx[i]], [b, idx[i + 1]], [c, idx[i + 2]]]) tris.push(q[0], q[1], q[2], ...(N ? tn(N[p]) : (fn = fn || [0, 1, 0])), f0[0], f0[1], f0[2]);
       }
     }
     (n.children || []).forEach(ci => visit(ci, W));
@@ -2313,7 +2341,7 @@ function render3(w, h) {
   useScene(GB.scene); gl.drawArrays(gl.TRIANGLES, 0, G.ntri);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.BLEND);
-  if (state.edges) drawLines(GB.edge, G.nedge, [0, 0, 0, 0.5]);
+  if (state.edges) drawLines(GB.edge, G.nedge, [0, 0, 0, 0.22]);
   gl.disable(gl.DEPTH_TEST);
   drawLines(GB.hi, G.nhi, [1, 0.62, 0.18, 0.28]);
   gl.enable(gl.DEPTH_TEST);
