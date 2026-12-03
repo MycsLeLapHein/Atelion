@@ -101,6 +101,6 @@ Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa pro
 - Les projets `.json` existants restent compatibles (la partie Architecte est stockée à part).
 - **Règles de placement** (panneau de droite, rien de sélectionné) : « A à côté de B », « A loin de B », « A face à B », « A contre le mur nord/sud/est/ouest ». Chaque clic sur « Placer » propose une **autre variante** (1 = la meilleure ; ◀ ▶ pour naviguer), en respectant les règles ; le message indique si une règle n'a pas pu être respectée. Les règles sont sauvegardées avec le projet.
 
-## Modèles 3D (test) — mode Architecte
+## Modèles 3D — mode Architecte
 
-Catégorie « Modèles 3D (test) » : canapé, lit double et table issus du Kenney Furniture Kit (licence CC0), chargés à la demande depuis le dossier `models/` (fichiers .glb, mis en cache par le service worker). Ils se placent, se redimensionnent et projettent des ombres comme les autres meubles.
+Les meubles de l'Architecte utilisent les modèles 3D du Kenney Furniture Kit (licence CC0), chargés à la demande depuis le dossier `models/` (fichiers .glb, mis en cache par le service worker). Un meuble garde ses dimensions réelles : le modèle est mis à l'échelle largeur × hauteur × profondeur. Les couleurs sont celles des modèles. Placement automatique, règles, distances et ombres fonctionnent comme avant. Restent en blocs d'origine : lit bébé, coiffeuse, lave-vaisselle, sèche-serviettes, radiateur, arbre à chat, étendage, piano à queue, et tout le mode Menuiserie.
