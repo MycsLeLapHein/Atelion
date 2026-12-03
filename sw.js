@@ -1,6 +1,6 @@
 /* Atelion — service worker : rend l'application installable et utilisable hors ligne.
    Stratégie : réseau d'abord (pour toujours avoir la dernière version), cache en secours. */
-const CACHE = 'atelion-v8';
+const CACHE = 'atelion-v9';
 const ASSETS = [
   './atelion.html',
   './index.html',
