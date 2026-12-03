@@ -220,28 +220,28 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--line2);color:var(--
 
 /* ---------- bascule Menuiserie / Architecte ---------- */
 #modeSeg{border-color:var(--acc)}
-#modeSeg button.on{background:var(--acc);color:#07131b;font-weight:700}
+#modeSeg button.on{background:var(--acc);color:#06150f;font-weight:700}
 body[data-mode="atelier"] #modeSeg button.on{color:#1b1206}
 .archi-only{display:none}
 body[data-mode="archi"] .archi-only{display:inline-block}
 body[data-mode="archi"]{
-  --bg:#08131c; --bg2:#0d1c28; --bg3:#142b3b; --line:#1f4156; --line2:#2b5873;
-  --txt:#e3f1f8; --mut:#8fb4c8; --dim:#5f8aa1; --acc:#2fc4e6; --acc2:#8fe3f6; --ok:#6fd0a0; --bad:#ee7a6a;
+  --bg:#101312; --bg2:#171b19; --bg3:#202622; --line:#2e3631; --line2:#414c45;
+  --txt:#e9efeb; --mut:#9baba3; --dim:#6c7a73; --acc:#3fb68b; --acc2:#8fdcbc; --ok:#a3d977; --bad:#ee7a6a;
 }
-body[data-mode="archi"] #top{background:linear-gradient(180deg,#0f2231,#0b1a26);border-bottom-color:#1f4156}
-body[data-mode="archi"] .btn:hover:not(:disabled){background:#1a3a4f}
-body[data-mode="archi"] .btn.pri{color:#04141c}
-body[data-mode="archi"] .card.hero{background:linear-gradient(135deg,#123349,#142b3b);border-color:#2b6a8a}
-body[data-mode="archi"] .brand svg rect{fill:#2fc4e6}
-body[data-mode="archi"] .brand svg path,body[data-mode="archi"] .brand svg rect+path+rect{fill:#04141c}
-body[data-mode="archi"] .ovl .btn{background:rgba(13,28,40,.92)}
-body[data-mode="archi"] #status{background:#0b1a26}
-#wallBar{display:none;position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;background:rgba(13,28,40,.96);border:1px solid var(--acc);border-radius:10px;padding:7px 12px;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}
+body[data-mode="archi"] #top{background:linear-gradient(180deg,#1a1f1c,#141816);border-bottom-color:#2e3631}
+body[data-mode="archi"] .btn:hover:not(:disabled){background:#2a332e}
+body[data-mode="archi"] .btn.pri{color:#06150f}
+body[data-mode="archi"] .card.hero{background:linear-gradient(135deg,#1d2a24,#202622);border-color:#3b6b58}
+body[data-mode="archi"] .brand svg rect{fill:#3fb68b}
+body[data-mode="archi"] .brand svg path,body[data-mode="archi"] .brand svg rect+path+rect{fill:#06150f}
+body[data-mode="archi"] .ovl .btn{background:rgba(23,27,25,.92)}
+body[data-mode="archi"] #status{background:#131715}
+#wallBar{display:none;position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;background:rgba(23,27,25,.96);border:1px solid var(--acc);border-radius:10px;padding:7px 12px;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}
 #wallBar.show{display:flex}
 #wallBar span{font-weight:700;color:var(--acc2)}
 #wallBar input{width:54px;background:var(--bg3);border:1px solid var(--line2);border-radius:6px;padding:3px 5px}
 #wallBar small{color:var(--mut);width:100%;text-align:center}
-body[data-mode="archi"] .ovl .btn.pri{background:var(--acc);color:#04141c;border-color:var(--acc)}
+body[data-mode="archi"] .ovl .btn.pri{background:var(--acc);color:#06150f;border-color:var(--acc)}
 #selBody select{background:var(--bg3);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;width:100%}
 details.more{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
 details.more summary{cursor:pointer;color:var(--mut);font-size:12px}
@@ -2557,10 +2557,10 @@ const TH_ATELIER = {
   gl: [0.055, 0.05, 0.04], glFloor: [0.22, 0.2, 0.16], glGrid: [1, 0.95, 0.8, 0.07], glRoom: [0.7, 0.62, 0.45, 0.55]
 };
 const TH_ARCHI = {
-  bg: '#08121b', floor: '#102536', grid: '140,205,235', wallLine: '#7fd0ea', acc: '#2fc4e6', acc2: '#8fe3f6', accFill: 'rgba(47,196,230,.10)',
-  tagBg: 'rgba(8,18,27,.92)', rulerBg: '#0d1c28', rulerLine: '#21475e', rulerTxt: '#8fb4c8', rulerTick: '#5f8aa1', rulerCorner: '#12293a',
-  wallFill: '#dfe7ea', wallEdge: '#0a1a25', door: '#bfeaf6', name: '#d4f3fb', dist: 'rgba(143,227,246,.9)', distLine: 'rgba(143,227,246,.45)',
-  gl: [0.03, 0.07, 0.105], glFloor: [0.5, 0.44, 0.36], glGrid: [0.7, 0.9, 1, 0.09], glRoom: [0.5, 0.8, 0.95, 0.5]
+  bg: '#101312', floor: '#1b2420', grid: '170,215,195', wallLine: '#8fdcbc', acc: '#3fb68b', acc2: '#8fdcbc', accFill: 'rgba(63,182,139,.10)',
+  tagBg: 'rgba(16,19,18,.92)', rulerBg: '#171b19', rulerLine: '#2e3631', rulerTxt: '#9baba3', rulerTick: '#6c7a73', rulerCorner: '#202622',
+  wallFill: '#e4e8e5', wallEdge: '#151a17', door: '#cfe8dc', name: '#dff5ea', dist: 'rgba(143,220,188,.9)', distLine: 'rgba(143,220,188,.45)',
+  gl: [0.06, 0.075, 0.07], glFloor: [0.5, 0.46, 0.38], glGrid: [0.8, 1, 0.9, 0.09], glRoom: [0.55, 0.85, 0.72, 0.5]
 };
 let TH = TH_ATELIER;
 
@@ -2658,7 +2658,7 @@ function syncModeUI() {
   $('#mMode').textContent = ar ? '🏠 Architecte' : '🪚 Menuiserie';
   $('#libSearch').placeholder = ar ? 'Chercher un meuble, une pièce…' : 'Chercher une forme…';
   $('#sHint').textContent = ar ? 'R = pivoter · D = dupliquer · Suppr = effacer · A = placer auto · W = tracer un mur · M = changer de mode' : 'R = pivoter · D = dupliquer · Suppr = effacer · Échap = désélectionner';
-  $('#themeMeta').setAttribute('content', ar ? '#0b1a26' : '#14130f');
+  $('#themeMeta').setAttribute('content', ar ? '#141816' : '#14130f');
   document.title = ar ? 'Atelion — plan d’architecte' : 'Atelion — plans de menuiserie';
   syncRoom(); renderLibrary(); renderSel(); renderItems(); renderTotals();
 }
