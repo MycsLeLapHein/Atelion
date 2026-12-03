@@ -1109,6 +1109,23 @@ function buildDryingRack(P) {
   for (let i = 0; i < 4; i++) { const z = -d / 2 + 2 + i * (d - 4) / 3; parts.push(B(-w / 2 + 1, w / 2 - 1, h * 0.55 - 1.4, h * 0.55, z - 0.7, z + 0.7, { m: 1, hex: hx, kind: 'barre' })); }
   return parts;
 }
+function buildGrandPiano(P) {
+  const w = P.w, h = P.h, d = P.d, parts = [], y0 = h * 0.68, y1 = h * 0.98, blk = '#1b1b1f';
+  const zf = d / 2 - d * 0.16;
+  parts.push(B(-w / 2, w / 2, y0, y1, zf, d / 2, { m: 1, hex: blk, kind: 'caisse' }));
+  const n = 12;
+  for (let i = 0; i < n; i++) {
+    const za = -d / 2 + i * (zf + d / 2) / n, zb = -d / 2 + (i + 1) * (zf + d / 2) / n, wi = w * (0.5 + 0.5 * Math.sqrt(Math.sin(Math.PI / 2 * (i + 0.5) / n)));
+    parts.push(B(-w / 2, -w / 2 + wi, y0, y1, za, zb + 0.01, { m: 1, hex: blk, kind: 'caisse' }));
+    parts.push(B(-w / 2, -w / 2 + wi, y1, h, za, zb + 0.01, { m: 1.12, hex: '#26262b', kind: 'couvercle' }));
+  }
+  parts.push(B(-w / 2, w / 2, y1, h, zf, d / 2 - 22, { m: 1.12, hex: '#26262b', kind: 'couvercle' }));
+  parts.push(B(-w * 0.43, w * 0.43, y0 - 1, y0 + 1.5, d / 2 - 22, d / 2 + 0, { m: 1.2, hex: '#f1ede2', kind: 'clavier' }));
+  for (const [x, z] of [[-w / 2 + 8, d / 2 - 12], [w / 2 - 10, d / 2 - 12], [-w * 0.2, -d * 0.18]]) parts.push(CYL(x, z, 4.2, 0, y0, { m: 0.9, hex: blk, kind: 'pied' }));
+  parts.push(B(-2.5, 2.5, 0, 22, d / 2 - 34, d / 2 - 30, { m: 0.9, hex: '#b89a4b', kind: 'lyre' }));
+  parts.push(B(-9, 9, 0, 3, d / 2 - 38, d / 2 - 22, { m: 0.9, hex: '#b89a4b', kind: 'pedale' }));
+  return parts;
+}
 function buildLamp(P) {
   const w = P.w, h = P.h;
   return [
@@ -1337,6 +1354,7 @@ D('plante', { label: 'Plante', acat: 'Déco & divers', color: 'tissuVert', dims:
 D('lampadaire', { label: 'Lampadaire', acat: 'Déco & divers', color: 'noir', dims: { w: 35, h: 170, d: 35 }, labels: { w: 'Diamètre', d: 'Profondeur' }, build: buildLamp, params: [], role: 'corner', fc: 0 });
 D('arbreChat', { label: 'Arbre à chat', acat: 'Déco & divers', color: 'beton', dims: { w: 60, h: 160, d: 50 }, build: buildCatTree, params: [], role: 'corner', fc: 0 });
 D('etendage', { label: 'Étendage à linge', acat: 'Déco & divers', color: 'inox', dims: { w: 150, h: 100, d: 55 }, build: buildDryingRack, params: [], role: 'free', fc: 20 });
+D('pianoQueue', { label: 'Piano à queue', acat: 'Salon', color: 'noir', dims: { w: 150, h: 100, d: 175 }, build: buildGrandPiano, params: [], role: 'wall', grp: 'salon', fc: 80 });
 D('radiateur', { label: 'Radiateur', acat: 'Déco & divers', color: 'blanc', dims: { w: 80, h: 60, d: 10 }, elev: 12, build: buildRadiator, params: [], role: 'wall', fc: 0 });
 
 /* méta des formes déjà existantes dans l'atelier (catégorie architecte + rôle d'agencement) */
