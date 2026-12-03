@@ -25,6 +25,7 @@ Placard 2 portes · Bibliothèque · Commode · Meuble TV · Étagère murale ·
 ### Confort
 - Sauvegarde automatique dans le navigateur, **annuler/rétablir**, raccourcis clavier complets.
 - **Version tactile** : tiroirs, zoom par pincement, cibles agrandies.
+- **Deux projets indépendants** : Menuiserie et Architecte ont chacun leur nom et leur sauvegarde (navigateur, fichier, cloud).
 - **Compte Google + sauvegarde cloud** via Firebase (optionnel, voir [README-firebase.md](README-firebase.md)).
 
 ---
@@ -67,7 +68,12 @@ Le fichier `index.html` redirige vers `atelion.html` : activez **Settings → Pa
 ```
 atelion.html          application complète (HTML + CSS + JS, sans dépendance)
 index.html            redirection vers atelion.html (GitHub Pages)
-atelion-logo-512.png  sigle (512×512)
+manifest.json         manifeste PWA (installation en application)
+sw.js                 service worker (hors ligne, cache)
+icon-192.png          icônes de l'application
+icon-512.png
+icon-maskable-512.png
+models/               64 modèles 3D CC0 (.glb) du mode Architecte, chargés à la demande
 firebase.json         configuration Hosting
 firestore.rules       règles de sécurité Firestore
 README-firebase.md    mise en place de la connexion Google + cloud
@@ -90,11 +96,12 @@ Si vous activez le cloud, vos plans sont enregistrés dans **votre** projet Fire
 Interface refaite : plan 2D canvas, vue 3D WebGL (ombres, arêtes, sélection par rayon), bouton « Remplacer » pour changer la forme d'un meuble ou d'un panneau. Les projets `.json` existants restent compatibles ; Firebase (compte Google + Firestore) et l'installation en application (PWA) sont conservés.
 
 ## Version 3 — Mode Architecte
-Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa propre pièce, ses meubles et son thème de couleurs (bleu/cyan en Architecte).
+Bouton 🪚 Menuiserie ⇄ 🏠 Architecte (touche **M**) : chaque mode a sa propre pièce, ses meubles et son thème de couleurs (orange en Menuiserie, graphite et vert émeraude en Architecte).
 
 - **Pièce** : 4 murs extérieurs (suivent les dimensions de la pièce), portes, fenêtres et baies qui percent le mur et le suivent quand on le déplace. Outil **▭ Mur** (touche **W**) pour tracer des cloisons.
 - **Meubles** : bibliothèque salon, cuisine, chambre, bureau, salle de bain et déco. On déplace et on redimensionne le meuble entier (L/P/H), sans passer par les planches.
 - **Meubles de menuiserie** : « 🏠 Ajouter à la pièce » depuis l'atelier ; la copie se met à jour si l'original change, « 🪚 Ouvrir dans l'atelier » pour le modifier.
+- **Alerte de débordement** : le total indique quels meubles sortent de la pièce (noms cliquables pour les sélectionner).
 - **Placement automatique** (bouton **✨ Placer auto**, touche **A**) : meubles contre les murs, coins, canapé face à la télé, chaises autour des tables, portes et passages dégagés ; 🔒 pour verrouiller un meuble ; annulable.
 - **Distances aux murs en direct** : en sélectionnant un objet, distances gauche / droite / haut / bas affichées sur le plan 2D, en flèches roses en 3D et dans le panneau, mises à jour pendant le déplacement.
 - **3D** : les murs gênants sont masqués ou coupés selon la caméra (bouton « Murs »).
