@@ -1086,6 +1086,29 @@ function buildPlant(P) {
     CYL(0, 0, w * 0.22, pot + (h - pot) * 0.78, h, { m: 1.1, hex: '#6fa05f', kind: 'feuillage' })
   ];
 }
+function buildCatTree(P) {
+  const w = P.w, h = P.h, d = P.d, sis = '#c9b38a', pl = '#d9d2c3', parts = [];
+  parts.push(B(-w / 2, w / 2, 0, 3, -d / 2, d / 2, { m: 0.95, hex: pl, kind: 'socle' }));
+  parts.push(B(-w / 2 + 3, w * 0.08, 3, h * 0.3, d * 0.04, d / 2 - 3, { m: 0.9, hex: '#bfae92', kind: 'niche' }));
+  parts.push(B(-w / 2 + 1, w * 0.1, h * 0.3, h * 0.3 + 3, d * 0.02, d / 2 - 1, { m: 1.05, hex: pl, kind: 'plateau' }));
+  parts.push(CYL(-w * 0.15, -d * 0.05, 4.5, 3, h - 4, { m: 1, hex: sis, kind: 'griffoir' }));
+  parts.push(CYL(w * 0.2, -d * 0.18, 4.5, 3, h * 0.62, { m: 1, hex: sis, kind: 'griffoir' }));
+  parts.push(B(-w * 0.15 - 20, -w * 0.15 + 20, h - 4, h, -d * 0.05 - 20, -d * 0.05 + 20, { m: 1.08, hex: pl, kind: 'plateau' }));
+  parts.push(B(w * 0.2 - 18, w * 0.2 + 18, h * 0.62, h * 0.62 + 4, -d * 0.18 - 18, -d * 0.18 + 18, { m: 1.08, hex: pl, kind: 'plateau' }));
+  parts.push(B(w * 0.12, w / 2 - 2, h * 0.44, h * 0.44 + 1.5, -d * 0.1, d / 2 - 4, { m: 0.8, hex: '#8f8a80', kind: 'hamac' }));
+  return parts;
+}
+function buildDryingRack(P) {
+  const w = P.w, h = P.h, d = P.d, hx = '#c5cad0', parts = [], n = 6;
+  for (const sx of [-1, 1]) {
+    const x = sx * (w / 2 - 2);
+    parts.push(B(x - 1.2, x + 1.2, 0, 2.5, -d / 2, d / 2, { m: 0.9, hex: hx, kind: 'pied' }));
+    for (const sz of [-1, 1]) parts.push(B(x - 1.2, x + 1.2, 0, h, sz * (d / 2 - 2) - 1.2, sz * (d / 2 - 2) + 1.2, { m: 0.9, hex: hx, kind: 'montant' }));
+  }
+  for (let i = 0; i < n; i++) { const z = -d / 2 + 2 + i * (d - 4) / (n - 1); parts.push(B(-w / 2 + 1, w / 2 - 1, h - 1.4, h, z - 0.7, z + 0.7, { m: 1, hex: hx, kind: 'barre' })); }
+  for (let i = 0; i < 4; i++) { const z = -d / 2 + 2 + i * (d - 4) / 3; parts.push(B(-w / 2 + 1, w / 2 - 1, h * 0.55 - 1.4, h * 0.55, z - 0.7, z + 0.7, { m: 1, hex: hx, kind: 'barre' })); }
+  return parts;
+}
 function buildLamp(P) {
   const w = P.w, h = P.h;
   return [
@@ -1312,6 +1335,8 @@ D('tapis', { label: 'Tapis', acat: 'Déco & divers', color: 'tissuBeige', dims: 
 D('tapisRond', { label: 'Tapis rond', acat: 'Déco & divers', color: 'terracotta', dims: { w: 160, h: 1.5, d: 160 }, labels: { w: 'Diamètre', d: 'Profondeur' }, build: buildRugRound, params: [], role: 'rug', fc: 0 });
 D('plante', { label: 'Plante', acat: 'Déco & divers', color: 'tissuVert', dims: { w: 45, h: 120, d: 45 }, labels: { w: 'Diamètre', d: 'Profondeur' }, build: buildPlant, params: [], role: 'corner', fc: 0 });
 D('lampadaire', { label: 'Lampadaire', acat: 'Déco & divers', color: 'noir', dims: { w: 35, h: 170, d: 35 }, labels: { w: 'Diamètre', d: 'Profondeur' }, build: buildLamp, params: [], role: 'corner', fc: 0 });
+D('arbreChat', { label: 'Arbre à chat', acat: 'Déco & divers', color: 'beton', dims: { w: 60, h: 160, d: 50 }, build: buildCatTree, params: [], role: 'corner', fc: 0 });
+D('etendage', { label: 'Étendage à linge', acat: 'Déco & divers', color: 'inox', dims: { w: 150, h: 100, d: 55 }, build: buildDryingRack, params: [], role: 'free', fc: 20 });
 D('radiateur', { label: 'Radiateur', acat: 'Déco & divers', color: 'blanc', dims: { w: 80, h: 60, d: 10 }, elev: 12, build: buildRadiator, params: [], role: 'wall', fc: 0 });
 
 /* méta des formes déjà existantes dans l'atelier (catégorie architecte + rôle d'agencement) */
