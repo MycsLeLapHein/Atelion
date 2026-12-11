@@ -77,17 +77,25 @@ icon-192.png          icônes de l'application
 icon-512.png
 icon-maskable-512.png
 models/               61 modèles 3D CC0 (.glb, pack v3) du mode Architecte, chargés à la demande
+vendor/firebase/      SDK Firebase 11.0.2 (copie du paquet npm, Apache-2.0) pour la partie Cloud
 firebase.json         configuration Hosting
 firestore.rules       règles de sécurité Firestore
 README-firebase.md    mise en place de la connexion Google + cloud
 ```
 
-L'application est **autonome** : le fichier `atelion.html` fonctionne seul, sans build ni dépendance. Seule la partie « Cloud » charge le SDK Firebase depuis le CDN Google, et uniquement si la configuration est renseignée.
+L'application est **autonome** : le fichier `atelion.html` fonctionne seul, sans build ni dépendance. La partie « Cloud » charge le SDK Firebase depuis `vendor/firebase/`, et uniquement si la configuration est renseignée.
 
 ## Données & confidentialité
 
 Tout est calculé et stocké **dans le navigateur** (localStorage) par défaut.
 Si vous activez le cloud, vos plans sont enregistrés dans **votre** projet Firebase (`users/{uid}/projets/{id}`), protégés par les règles fournies : chaque compte ne voit que ses propres projets.
+
+## Sécurité
+
+- **Fichiers importés** : les identifiants et textes d'un projet `.json` sont vérifiés et échappés avant affichage (pas d'injection de code via un fichier piégé).
+- **Content-Security-Policy** (balise `<meta>` en haut d'`atelion.html`) : seuls le site, le SDK local et les services Google/Firebase nécessaires sont autorisés. Si vous ajoutez une ressource externe ou changez de projet Firebase, mettez cette balise à jour (`frame-src` contient le domaine `authDomain`).
+- **SDK Firebase local** : copié depuis le paquet npm `firebase@11.0.2` (intégrité vérifiée), l'import vers gstatic est remplacé par `./firebase-app.js`. Pour mettre à jour : `npm pack firebase@X`, copier `firebase-app.js`, `firebase-auth.js`, `firebase-firestore.js`, faire le même remplacement, puis changer le chemin dans `atelion.html` et `sw.js`.
+- **Anti-clickjacking** : l'application refuse de s'afficher dans le cadre d'un autre site.
 
 ---
 

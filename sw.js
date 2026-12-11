@@ -1,13 +1,16 @@
 /* Atelion — service worker : rend l'application installable et utilisable hors ligne.
    Stratégie : réseau d'abord (pour toujours avoir la dernière version), cache en secours. */
-const CACHE = 'atelion-v13';
+const CACHE = 'atelion-v14';
 const ASSETS = [
   './atelion.html',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  './vendor/firebase/11.0.2/firebase-app.js',
+  './vendor/firebase/11.0.2/firebase-auth.js',
+  './vendor/firebase/11.0.2/firebase-firestore.js'
 ];
 
 self.addEventListener('install', e => {
